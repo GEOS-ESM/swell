@@ -742,7 +742,7 @@ class ensemble_hofx_packets(TaskQuestion):
     ask_question: bool = True
     options: str = "defer_to_model"
     models: list[str] = mutable_field([
-        "geos_atmosphere"
+        "all_models"
     ])
     prompt: str = "Enter number of packets in which ensemble observers should be computed."
     widget_type: WType = WType.INTEGER
@@ -771,7 +771,7 @@ class ensemble_num_members(TaskQuestion):
     question_name: str = "ensemble_num_members"
     options: str = "defer_to_model"
     models: list[str] = mutable_field([
-        "geos_atmosphere"
+        "all_models"
     ])
     prompt: str = "How many members comprise the ensemble?"
     widget_type: WType = WType.INTEGER
