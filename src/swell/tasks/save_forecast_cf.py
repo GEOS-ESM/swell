@@ -66,8 +66,9 @@ class SaveForecastCf(taskBase):
         resolution = self.config.horizontal_resolution()
         additional_forecast_collections = self.config.additional_forecast_collections()
         expid = self.config.r2d2_experiment_id()
-        fc_store_list = r2d2(self.jedi_rendering.__template_dict__, resolution,
-                             additional_forecast_collections)['store']['fc']
+        self.jedi_rendering.add_key('horizontal_resolution', resolution)
+        self.jedi_rendering.add_key('additional_forecast_collections', additional_forecast_collections)
+        fc_store_list = r2d2(self.jedi_rendering.__template_dict__)['store']['fc']
 
         cycle_dir = self.cycle_dir()
         scratch_dir = os.path.join(cycle_dir, 'scratch')

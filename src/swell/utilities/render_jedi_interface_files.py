@@ -71,6 +71,7 @@ class JediConfigRendering():
 
         # List of all potential valid keys that can be used in templates
         self.valid_template_keys = [
+            'additional_forecast_collections',
             'analysis_variables',
             'analysis_time',
             'analysis_time_iso',

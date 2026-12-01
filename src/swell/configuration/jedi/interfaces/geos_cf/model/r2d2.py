@@ -13,9 +13,11 @@ from swell.configuration.jedi.interfaces.geos_cf.model.shared import forecast_co
 # --------------------------------------------------------------------------------------------------
 
 
-def r2d2(template_dict: Mapping, resolution: str, additional_collections: list = None) -> Mapping:
+def r2d2(template_dict: Mapping) -> Mapping:
 
     cycle_dir = template_dict['cycle_dir']
+    resolution = template_dict['horizontal_resolution']
+    additional_collections = template_dict.get('additional_forecast_collections')
     file_types = list(forecast_collections(resolution, additional_collections))
 
     r2d2 = {
