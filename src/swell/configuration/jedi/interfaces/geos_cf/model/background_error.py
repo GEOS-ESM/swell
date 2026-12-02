@@ -35,7 +35,7 @@ def _build_bump_nicas_central_block(template_dict: Mapping) -> Mapping:
     data_directory = _override('bump_nicas_data_directory', f"{template_dict['cycle_dir']}/")
     if not data_directory.endswith('/'):
         data_directory += '/'
-    files_prefix = _override('bump_nicas_files_prefix', 'geos_cf')
+    files_prefix = _override('bump_nicas_files_prefix', 'geos_cf_v3')
     group_name = _override('bump_nicas_group_name', 'fixedlevel_H_1600_850_V_00_03')
 
     field_aliases = []
