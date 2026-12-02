@@ -30,11 +30,12 @@ def run_track_log_subprocess(
     if output_log is not None:
         if os.path.exists(output_log):
             os.remove(output_log)
-        output_log_h = open(output_log, 'w')
+        output_log_h = open(output_log, 'w', buffering=1)    # line-buffered: write while jedi runs
         logger.info(f'Output log (from run_and_track_subprocess) being written to: {output_log}')
 
     # Run commands and print output to screen
     # ---------------------------------------
+    kwargs.setdefault('stderr', subprocess.STDOUT)            # send stderr to STDOUT
     process = subprocess.Popen(command, stdout=subprocess.PIPE, **kwargs)
     while True:
         output = process.stdout.readline().decode()
@@ -42,7 +43,7 @@ def run_track_log_subprocess(
             break
         if output:
             # Write line of output to screen for tailing
-            print(output.strip())
+            print(output.strip(), flush=True)
             # Write line of output to file
             if output_log is not None:
                 output_log_h.write(f'{output.strip()}\n')
