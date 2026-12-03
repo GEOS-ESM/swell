@@ -130,15 +130,18 @@ def task_scheduling(slurm_task: str, experiment_dict: Mapping) -> dict:
     component = 'jedi' if slurm_task in JEDI_TASKS else 'gcm'
     settings = mpi_settings(component, resolution, experiment_dict.get(OVERRIDE_KEY))
     scheduling = {'directives': {'nodes': settings['nodes'],
-                                 'ntasks-per-node': settings['ntasks_per_node']}}
+                                 'ntasks-per-node': settings['ntasks_per_node'],
+                                 'time': settings['sbatch_time']}}
 
-    # The Cylc execution time limit is an ISO 8601 duration (e.g. PT30M); the forecast job sets
-    # its own time limit in gcm_run_geoscf.j from sbatch_time.
-    if component == 'jedi':
-        hours, minutes, seconds = (int(t) for t in settings['sbatch_time'].split(':'))
-        duration = ''.join(f'{value}{unit}' for value, unit in
-                           ((hours, 'H'), (minutes, 'M'), (seconds, 'S')) if value)
-        scheduling['execution_time_limit'] = f'PT{duration or "0S"}'
+    # The Cylc execution time limit (and the matching real SLURM --time directive) is set here
+    # from sbatch_time, for both components. Note that gcm_run_geoscf.j is run as a plain script
+    # inside the already-submitted RunForecast SLURM job (it is never itself passed to sbatch), so
+    # its own '#SBATCH' header (populated from the geos_cf_sbatch_* questions) has no effect on
+    # scheduling; this is the only place that actually governs the submitted job's time limit.
+    hours, minutes, seconds = (int(t) for t in settings['sbatch_time'].split(':'))
+    duration = ''.join(f'{value}{unit}' for value, unit in
+                       ((hours, 'H'), (minutes, 'M'), (seconds, 'S')) if value)
+    scheduling['execution_time_limit'] = f'PT{duration or "0S"}'
 
     return scheduling
 
