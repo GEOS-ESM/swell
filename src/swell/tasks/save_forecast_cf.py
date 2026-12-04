@@ -32,6 +32,7 @@ class Setup(TaskSetup):
         self.is_cycling = True
         self.model_dep = True
         self.questions = [
+            qd.additional_forecast_collections(),
             qd.forecast_length(),
             qd.forecast_output_frequency(),
             qd.horizontal_resolution(),
