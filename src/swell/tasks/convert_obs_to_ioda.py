@@ -131,7 +131,7 @@ class ConvertObsToIoda(taskBase):
             f'{obs_name}.yaml')
 
         if not os.path.exists(config_path):
-            self.logger.error(
+            self.logger.abort(
                 f'Converter config not found for {obs_name} at {config_path}')
 
         with open(config_path, 'r') as fh:
