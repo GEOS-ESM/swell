@@ -1863,6 +1863,24 @@ class observations(TaskQuestion):
 
 
 @dataclass
+class observations_yaml_overrides(TaskQuestion):
+    default_value: dict = mutable_field({})
+    question_name: str = "observations_yaml_overrides"
+    ask_question: bool = False
+    models: list = mutable_field([
+        "all_models"
+    ])
+    prompt: str = ("Per-observation overrides pointing to observation YAML files that are not "
+                   "necessarily part of the swell repository. Keys are obs names (as listed in "
+                   "'observations'); values are absolute paths to the replacement YAML file, "
+                   "rendered in place of "
+                   "configuration/jedi/interfaces/<model>/observations/<obs>.yaml.")
+    widget_type: WType = WType.STRING
+
+# --------------------------------------------------------------------------------------------------
+
+
+@dataclass
 class observing_system_records_mksi_path(TaskQuestion):
     default_value: str = "defer_to_model"
     question_name: str = "observing_system_records_mksi_path"
