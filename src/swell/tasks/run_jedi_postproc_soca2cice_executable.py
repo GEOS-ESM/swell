@@ -64,8 +64,8 @@ class RunJediPostprocSoca2ciceExecutable(taskBase):
 
         # Compute data assimilation window parameters
         # --------------------------------------------
-        analysis_time = self.da_window_params.analysis_time()
-        analysis_time_iso = self.da_window_params.analysis_time_iso()
+        analysis_time, _ = self.da_window_params.analysis_time()
+        analysis_time_iso, _ = self.da_window_params.analysis_time_iso()
         local_background_time = self.da_window_params.local_background_time(window_length,
                                                                             window_type)
         local_background_time_iso = self.da_window_params.local_background_time_iso(window_length,
