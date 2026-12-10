@@ -126,14 +126,15 @@ For each cycle and each `model_component` (only `geos_cf` in this suite), the fo
 - `EvaJediLog`: generate JEDI log (cost function/iteration) diagnostic plots. Only run if `run_eva` is enabled.
 - `EvaIncrement`: generate analysis increment diagnostic plots. Only run if `run_eva` is enabled.
 - `SaveObsDiags` (unless `skip_r2d2` is `true`): store the observation diagnostics in R2D2.
+- `SaveAnalysisCf`: store the cube sphere analysis (`an`) and the lat-lon diagnostic increment (`inc.latlon`) in R2D2 as `analysis` items. The lat-lon grid follows the geometry resolution, so the files grow quickly with resolution (about 112 MB at C90).
 - `PrepForecastCf`: update RC files and create the forecast scratch directory from the analysis.
 - `GetRestartCf`: fetch the restart files (of the types in `rst_file_types`) from R2D2.
 - `RunForecast`: run the GEOS-CF forecast for `forecast_length`, writing output every
   `forecast_output_frequency`.
 - `SaveForecastCf`: save the forecast history output.
 - `SaveRestartCf`: save the checkpoint restart files (valid at the start of the next window) to R2D2.
-- `CleanCycle`: remove large intermediate files matching `clean_patterns`, once diagnostics, forecast,
-  and restarts have all completed.
+- `CleanCycle`: remove large intermediate files matching `clean_patterns`, once diagnostics, analysis,
+  forecast, and restarts have all completed.
 
 The next cycle's `GetBackground` only starts once the previous cycle's `CleanCycle` has completed,
 which is what makes this suite cycle.

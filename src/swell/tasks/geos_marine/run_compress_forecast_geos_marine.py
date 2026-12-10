@@ -91,7 +91,7 @@ class RunCompressForecast(taskBase):
         (local_background_time, local_background_time_dto) = \
             self.da_window_params.local_background_time(window_length, window_type, dto=True)
 
-        analysis_time_iso = self.da_window_params.analysis_time_iso()
+        analysis_time_iso, _ = self.da_window_params.analysis_time_iso()
         local_background_time_iso = self.da_window_params.local_background_time_iso(
             window_length, window_type)
 
