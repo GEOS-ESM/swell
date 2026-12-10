@@ -51,6 +51,11 @@ class JediConfigRendering():
 
         self.observing_system_records_path = None
 
+        # Per-observation overrides mapping obs name to an external YAML file that should be
+        # rendered in place of the bundled configuration/jedi/interfaces/<model>/observations/
+        # <obs>.yaml file.
+        self.observations_yaml_overrides: dict = {}
+
         # Dictionary to hold things that can be templated
         self.__template_dict__ = {}
 
@@ -271,6 +276,13 @@ class JediConfigRendering():
 
     # ----------------------------------------------------------------------------------------------
 
+    # Set per-observation overrides pointing to external observation YAML files
+    def set_observations_yaml_overrides(self, overrides: dict | None) -> None:
+
+        self.observations_yaml_overrides = overrides if overrides is not None else {}
+
+    # ----------------------------------------------------------------------------------------------
+
     # Prepare path to interface observations file and call rendering
     def render_interface_observations(self, config_name: str) -> dict:
 
@@ -279,9 +291,17 @@ class JediConfigRendering():
                                  f'jedi interface config file the task must have an associated' +
                                  f'jedi interface.')
 
-        # Path to configuration file
-        config_file = os.path.join(self.jedi_config_path, 'interfaces', self.jedi_interface,
-                                   'observations', f'{config_name}.yaml')
+        # Path to configuration file. A matching entry in observations_yaml_overrides points to a
+        # YAML file outside of the swell repository/experiment configuration tree and takes
+        # precedence over the bundled interface file.
+        if config_name in self.observations_yaml_overrides:
+            config_file = self.observations_yaml_overrides[config_name]
+            self.logger.assert_abort(os.path.exists(config_file), f'observations_yaml_overrides ' +
+                                     f'for \'{config_name}\' points to \'{config_file}\', ' +
+                                     f'which does not exist.')
+        else:
+            config_file = os.path.join(self.jedi_config_path, 'interfaces', self.jedi_interface,
+                                       'observations', f'{config_name}.yaml')
 
         # Check that the self.observing_system_records_path was set
         if self.observing_system_records_path is not None:
