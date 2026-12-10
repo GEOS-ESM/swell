@@ -63,7 +63,8 @@ def forecast_filename(file_time, file_type: str = 'bkg') -> str:
 def r2d2(template_dict: Mapping, additional_collections: list = None) -> Mapping:
 
     cycle_dir = template_dict['cycle_dir']
-    experiment_id = template_dict['experiment_id']
+
+    an_prefix = f'{cycle_dir}/{template_dict["experiment_id"]}'
 
     r2d2 = {
         'fetch': {
@@ -86,10 +87,10 @@ def r2d2(template_dict: Mapping, additional_collections: list = None) -> Mapping
             'an': [
                 {'file_type': 'an',
                  'r2d2_model': 'geos_cf',
-                 'filename': f'{cycle_dir}/{experiment_id}.analysis.%Y%m%d_%H%M%Sz.nc4'},
+                 'filename': f'{an_prefix}.analysis.%Y%m%d_%H%M%Sz.nc4'},
                 {'file_type': 'inc.latlon',
                  'r2d2_model': 'geos_cf',
-                 'filename': f'{cycle_dir}/{experiment_id}.increment-iter1.%Y%m%d_%H%M%Sz.nc4'},
+                 'filename': f'{an_prefix}.increment-iter1.%Y%m%d_%H%M%Sz.nc4'},
             ],
             'fc': [
                 {'file_type': file_type,
