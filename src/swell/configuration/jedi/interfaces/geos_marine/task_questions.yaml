@@ -66,6 +66,12 @@ horizontal_resolution:
   - 360x320
   - 1440x1080
 
+io_max_pool_size:
+  default_value:
+    '72x36': 1
+    '360x320': 1
+    '1440x1080': 1
+
 jedi_forecast_model:
   default_value: pseudo_model
   options:

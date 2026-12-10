@@ -106,6 +106,7 @@ class JediConfigRendering():
             'gsibec_npx_proc',
             'gsibec_npy_proc',
             'horizontal_resolution',
+            'io_max_pool_size',
             'local_background_time',
             'local_background_time_iso',
             'local_ensemble_inflation_mult',

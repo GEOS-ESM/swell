@@ -169,6 +169,12 @@ horizontal_resolution:
   - '181'
   - '361'
 
+io_max_pool_size:
+  default_value:
+    '91': 6
+    '181': 6
+    '361': 6
+
 jedi_forecast_model:
   default_value: pseudo_model
   options:

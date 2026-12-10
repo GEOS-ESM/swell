@@ -44,6 +44,11 @@ horizontal_resolution:
   - 'c90'
   - 'c360'
 
+io_max_pool_size:
+  default_value:
+    'c90': 1
+    'c360': 1
+
 jedi_forecast_model:
   default_value: pseudo_model
   options:

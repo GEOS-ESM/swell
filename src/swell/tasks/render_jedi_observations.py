@@ -10,6 +10,7 @@
 
 import os
 from ruamel.yaml import YAML
+from collections.abc import Mapping
 
 from swell.tasks.base.task_base import taskBase
 from swell.tasks.base.task_setup import TaskSetup
@@ -35,7 +36,9 @@ class Setup(TaskSetup):
             qd.observing_system_records_path(),
             qd.observations(),
             qd.window_length(),
-            qd.mock_experiment()
+            qd.mock_experiment(),
+            qd.io_max_pool_size(),
+            qd.horizontal_resolution()
         ]
 
 # --------------------------------------------------------------------------------------------------
@@ -58,6 +61,19 @@ class RenderJediObservations(taskBase):
         # Marine models
         marine_models = self.config.marine_models(None)
 
+        # IO pool max size
+        io_max_pool_size = self.config.io_max_pool_size()
+        horizontal_resolution = self.config.horizontal_resolution()
+
+        # Resolve io pool size based on horizontal resolution
+        if isinstance(io_max_pool_size, Mapping):
+            io_max_pool_size = io_max_pool_size[horizontal_resolution]
+
+        try:
+            int(io_max_pool_size)
+        except TypeError:
+            raise TypeError('io_max_pool_size does not resolve to an integer')
+
         # Window parameters
         window_length = self.config.window_length()
         background_time_offset = self.config.background_time_offset()
@@ -72,6 +88,7 @@ class RenderJediObservations(taskBase):
         self.jedi_rendering.add_key('background_time', background_time)
         self.jedi_rendering.add_key('crtm_coeff_dir', crtm_coeff_dir)
         self.jedi_rendering.add_key('marine_models', marine_models)
+        self.jedi_rendering.add_key('io_max_pool_size', io_max_pool_size)
 
         # Needed for localization templating
         self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())

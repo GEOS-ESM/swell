@@ -1348,6 +1348,20 @@ class initial_restarts_method(TaskQuestion):
 
 
 @dataclass
+class io_max_pool_size(TaskQuestion):
+    default_value: str = "defer_to_model"
+    question_name: str = "io_max_pool_size"
+    ask_question: bool = True
+    models: list[str] = mutable_field([
+        "all_models"
+    ])
+    prompt: str = ("IODA max io pool size")
+    widget_type: WType = WType.STRING
+
+# -------------------------------------------------------------------------------------------------
+
+
+@dataclass
 class ioda_locations_not_in_r2d2(TaskQuestion):
     default_value: str = "defer_to_platform"
     question_name: str = "ioda_locations_not_in_r2d2"

@@ -10,7 +10,7 @@ obs space:
       type: H5File
       obsfile: '{{cycle_dir}}/{{experiment_id}}.gmi_gpm.{{window_begin}}.nc4'
   io pool:
-    max pool size: 6
+    max pool size: {{io_max_pool_size}}
   simulated variables: [brightnessTemperature]
   channels: &gmi_gpm_available_channels {{gmi_gpm_avail_channels}}
 
