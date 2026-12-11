@@ -251,6 +251,25 @@ class BufrToIoda(taskBase):
         for config_file in list(config_path.glob('*yaml')):
             shutil.copy(config_file, spoc_script_path)
 
+            # SPECIAL HANDLING
+            # Disable all METOP in radiance_avhrr.yaml
+            if config_file.name == 'radiance_avhrr.yaml':
+                with open(config_file, 'r') as f:
+                    avhrr_lines = f.readlines()
+
+                out_lines = []
+
+                for line in avhrr_lines:
+                    if any(x in line for x in ['metop-a', 'metop-b', 'metop-c']):
+                        line = '#' + line
+                    out_lines.append(line)
+
+                out_file = spoc_script_path / config_file.name
+
+                with open(out_file, 'w') as f:
+                    for line in out_lines:
+                        f.write(line)
+
         for script in list(script_path.glob('*py')):
             shutil.copy(script, spoc_script_path)
 
