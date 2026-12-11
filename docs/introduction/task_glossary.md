@@ -180,6 +180,9 @@ Sets up and runs UFO (Unified Forward Operator) tests executable.
 ### RunJediVariationalExecutable
 Sets up and runs JEDI variational executable.
 
+### SaveAnalysisCf
+`geos_cf`-specific task to ingest the cube sphere analysis and the lat-lon diagnostic increment into R2D2 as `analysis` items (file types `an` and `inc.latlon`), valid at the analysis time.
+
 ### SaveBackground
 Ingests background files into R2D2.
 
