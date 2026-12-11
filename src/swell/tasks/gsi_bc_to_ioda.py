@@ -63,6 +63,9 @@ class GsiBcToIoda(taskBase):
         self.jedi_rendering.add_key('crtm_coeff_dir', crtm_coeff_dir)
         self.jedi_rendering.add_key('window_begin', window_begin)
 
+        # Set placeholder, as not relevant to this task
+        self.jedi_rendering.add_key('io_max_pool_size', 1)
+
         # Assemble list of needed sensors
         # -------------------------------
         sensors = []

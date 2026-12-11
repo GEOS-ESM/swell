@@ -79,6 +79,9 @@ class GetNcdiags(taskBase):
         self.jedi_rendering.set_obs_records_path(self.config.observing_system_records_path(None))
         self.jedi_rendering.add_key('crtm_coeff_dir', self.config.crtm_coeff_dir(None))
 
+        # Set placeholder, as not relevant to this task
+        self.jedi_rendering.add_key('io_max_pool_size', 1)
+
         # Loop over ncdiag experiments
         # -------------------------------
         for ncdiag_experiment in ncdiag_experiments:

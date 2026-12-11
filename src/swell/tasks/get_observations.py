@@ -298,6 +298,9 @@ class GetObservations(taskBase):
         self.jedi_rendering.add_key('window_begin', window_begin)
         self.jedi_rendering.add_key('marine_models', self.config.marine_models(None))
 
+        # Set placeholder, as not relevant to this task
+        self.jedi_rendering.add_key('io_max_pool_size', 1)
+
         # Needed for localization templating
         self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
 
