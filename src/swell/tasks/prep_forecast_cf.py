@@ -45,6 +45,9 @@ class Setup(TaskSetup):
             qd.forecast_output_frequency(),
             qd.geos_cf_install_dir(),
             qd.geos_cf_rc_dir(),
+            qd.geos_cf_sbatch_account(),
+            qd.geos_cf_sbatch_constraint(),
+            qd.geos_cf_sbatch_qos(),
             qd.horizontal_resolution(),
             qd.iau(),
             qd.inc_template_dir(),
@@ -92,6 +95,9 @@ class PrepForecastCf(taskBase):
 
         self.geos_cf_rc_dir = self.config.geos_cf_rc_dir()
         self.geos_cf_install_dir = self.config.geos_cf_install_dir()
+        self.geos_cf_sbatch_constraint = self.config.geos_cf_sbatch_constraint()
+        self.geos_cf_sbatch_account = self.config.geos_cf_sbatch_account()
+        self.geos_cf_sbatch_qos = self.config.geos_cf_sbatch_qos()
 
         self.namelists_dir = os.path.join(self.experiment_config_path(),
                                           'jedi', 'interfaces', 'geos_cf', 'namelists')
@@ -424,8 +430,15 @@ class PrepForecastCf(taskBase):
         shutil.copy(gcm_run_src, gcm_run_dst)
         self.replace_string(gcm_run_dst, '>>>SWELL_CYCLEDIR<<<', scratch_dir)
         self.replace_string(gcm_run_dst, '>>>SWELL_GEOSINSTALL<<<', self.geos_cf_install_dir)
+        self.replace_string(gcm_run_dst, '>>>SWELL_SBATCH_NODES<<<', str(tuning['nodes']))
         self.replace_string(gcm_run_dst, '>>>SWELL_SBATCH_NTASKS_PER_NODE<<<',
                             str(tuning['ntasks_per_node']))
+        self.replace_string(gcm_run_dst, '>>>SWELL_SBATCH_TIME<<<', tuning['sbatch_time'])
+        self.replace_string(gcm_run_dst, '>>>SWELL_SBATCH_JOBNAME<<<', f'gcm_cf_{resolution}')
+        self.replace_string(gcm_run_dst, '>>>SWELL_SBATCH_CONSTRAINT<<<',
+                            self.geos_cf_sbatch_constraint)
+        self.replace_string(gcm_run_dst, '>>>SWELL_SBATCH_ACCOUNT<<<', self.geos_cf_sbatch_account)
+        self.replace_string(gcm_run_dst, '>>>SWELL_SBATCH_QOS<<<', self.geos_cf_sbatch_qos)
         self.replace_string(gcm_run_dst, '>>>SWELL_BCRSLV<<<', boundary_conditions_tag(resolution))
         os.chmod(gcm_run_dst, 0o755)
 

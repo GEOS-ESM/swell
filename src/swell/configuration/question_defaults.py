@@ -1041,6 +1041,49 @@ class geos_cf_rc_dir(TaskQuestion):
 
 
 @dataclass
+class geos_cf_sbatch_account(TaskQuestion):
+    default_value: str = ""
+    question_name: str = "geos_cf_sbatch_account"
+    ask_question: bool = True
+    models: list[str] = mutable_field([
+        "geos_cf"
+    ])
+    prompt: str = "What SLURM '--account' should the GEOS-CF forecast job charge to? " \
+        "(No universal default; must be set to your own project account.)"
+    widget_type: WType = WType.STRING
+
+# --------------------------------------------------------------------------------------------------
+
+
+@dataclass
+class geos_cf_sbatch_constraint(TaskQuestion):
+    default_value: str = "mil"
+    question_name: str = "geos_cf_sbatch_constraint"
+    ask_question: bool = True
+    models: list[str] = mutable_field([
+        "geos_cf"
+    ])
+    prompt: str = "What SLURM '--constraint' should the GEOS-CF forecast job request?"
+    widget_type: WType = WType.STRING
+
+# --------------------------------------------------------------------------------------------------
+
+
+@dataclass
+class geos_cf_sbatch_qos(TaskQuestion):
+    default_value: str = "allnccs"
+    question_name: str = "geos_cf_sbatch_qos"
+    ask_question: bool = True
+    models: list[str] = mutable_field([
+        "geos_cf"
+    ])
+    prompt: str = "What SLURM '--qos' should the GEOS-CF forecast job request?"
+    widget_type: WType = WType.STRING
+
+# --------------------------------------------------------------------------------------------------
+
+
+@dataclass
 class geos_expdir(TaskQuestion):
     default_value: str = "/dev/null/"
     question_name: str = "geos_expdir"
