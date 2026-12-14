@@ -1,18 +1,6 @@
 #!/bin/csh -f
 
 #######################################################################
-#                     Batch Parameters for Run Job
-#######################################################################
-#SBATCH --time=>>>SWELL_SBATCH_TIME<<<
-#SBATCH --nodes=>>>SWELL_SBATCH_NODES<<< --ntasks-per-node=>>>SWELL_SBATCH_NTASKS_PER_NODE<<<
-#SBATCH --job-name=>>>SWELL_SBATCH_JOBNAME<<<
-#SBATCH --output=CFv2_gcm_%j
-#SBATCH --constraint=>>>SWELL_SBATCH_CONSTRAINT<<<
-#SBATCH --account=>>>SWELL_SBATCH_ACCOUNT<<<
-#SBATCH --qos=>>>SWELL_SBATCH_QOS<<<
-
-
-#######################################################################
 #                         System Settings
 #######################################################################
 
