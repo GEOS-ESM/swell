@@ -38,8 +38,8 @@ field_io_names = {
     'fraction_of_lake': 'frlake',
     'fraction_of_ice': 'frseaice',
     'skin_temperature_at_surface': 'ts',
-    'eastward_wind_at_surface': 'u10m',
-    'northward_wind_at_surface': 'v10m',
+    'eastward_wind_at_10m': 'u10m',
+    'northward_wind_at_10m': 'v10m',
     # sea_surface_temperature': 'ts_found',
     # mole_fraction_of_carbon_dioxide_in_air': 'co2',
 }
@@ -84,8 +84,8 @@ state_variables = [
     'skin_temperature_at_surface',
     'soilt',
     'soilm',
-    'eastward_wind_at_surface',
-    'northward_wind_at_surface',
+    'eastward_wind_at_10m',
+    'northward_wind_at_10m',
     # 'sea_surface_temperature',
     # 'mole_fraction_of_carbon_dioxide_in_air',
 ]
@@ -109,8 +109,8 @@ field_io_names_ensemble = {
     'fraction_of_lake': 'frlake',
     'fraction_of_ice': 'frseaice',
     'skin_temperature_at_surface': 'ts',
-    'eastward_wind_at_surface': 'u10m',
-    'northward_wind_at_surface': 'v10m',
+    'eastward_wind_at_10m': 'u10m',
+    'northward_wind_at_10m': 'v10m',
     # 'sea_surface_temperature': 'ts_found',
     # 'mole_fraction_of_carbon_dioxide_in_air': 'co2',
 }
@@ -137,8 +137,8 @@ state_variables_ensemble = [
       'skin_temperature_at_surface',
       'soilt',
       'soilm',
-      'eastward_wind_at_surface',
-      'northward_wind_at_surface',
+      'eastward_wind_at_10m',
+      'northward_wind_at_10m',
       # 'sea_surface_temperature',
       # 'mole_fraction_of_carbon_dioxide_in_air',
   ]
