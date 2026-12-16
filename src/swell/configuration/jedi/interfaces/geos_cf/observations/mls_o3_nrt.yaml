@@ -1,7 +1,11 @@
 obs space:
   name: mls_o3_nrt
   io pool:
-    max pool size: {{io_max_pool_size}}
+    {% if io_max_pool_size_obs['mls_o3_nrt'] is defined %}
+    max pool size: {{io_max_pool_size_obs['mls_o3_nrt']}}
+    {% else %}
+    max pool size: 1
+    {% endif %}
   obsdatain:
     engine:
       type: H5File

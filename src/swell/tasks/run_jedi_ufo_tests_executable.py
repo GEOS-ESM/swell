@@ -43,8 +43,7 @@ class Setup(TaskSetup):
             qd.window_length(),
             qd.comparison_log_type('ufo_tests'),
             qd.mock_experiment(),
-            qd.horizontal_resolution(),
-            qd.io_max_pool_size(),
+            qd.horizontal_resolution()
         ]
 
 # --------------------------------------------------------------------------------------------------
@@ -86,19 +85,11 @@ class RunJediUfoTestsExecutable(taskBase):
         self.jedi_rendering.add_key('background_time', background_time)
         self.jedi_rendering.add_key('crtm_coeff_dir', self.config.crtm_coeff_dir(None))
         self.jedi_rendering.add_key('window_begin', window_begin)
+        self.jedi_rendering.add_key('horizontal_resolution', horizontal_resolution)
 
-        # IO pool max size
-        io_max_pool_size = self.config.io_max_pool_size()
-        horizontal_resolution = self.config.horizontal_resolution()
-
-        # Resolve io pool size based on horizontal resolution
-        if isinstance(io_max_pool_size, Mapping):
-            io_max_pool_size = io_max_pool_size[horizontal_resolution]
-
-        try:
-            int(io_max_pool_size)
-        except TypeError:
-            raise TypeError('io_max_pool_size does not resolve to an integer')
+        # Rendered per-observation default
+        io_max_pool_size_obs = self.jedi_rendering.render_interface_model('io_pool_size')
+        self.jedi_rendering.add_key('io_max_pool_size_obs', io_max_pool_size_obs)
 
         # Add placeholder names if mock experiment
         # ----------------------------------------

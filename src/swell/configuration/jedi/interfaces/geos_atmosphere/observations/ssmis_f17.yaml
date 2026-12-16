@@ -12,7 +12,11 @@
     simulated variables: [brightnessTemperature]
     channels: &ssmis_f17_channels {{ssmis_f17_avail_channels}} 
   io pool:
-    max pool size: {{io_max_pool_size}}
+    {% if io_max_pool_size_obs['ssmis_f17'] is defined %}
+    max pool size: {{io_max_pool_size_obs['ssmis_f17']}}
+    {% else %}
+    max pool size: 6
+    {% endif %}
   obs operator:
     name: CRTM
     Absorbers: [H2O,O3,CO2]

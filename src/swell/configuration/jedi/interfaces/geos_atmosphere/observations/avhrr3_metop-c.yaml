@@ -10,7 +10,11 @@ obs space:
       type: H5File
       obsfile: '{{cycle_dir}}/{{experiment_id}}.avhrr3_metop-c.{{window_begin}}.nc4'
   io pool:
-    max pool size: {{io_max_pool_size}}
+    {% if io_max_pool_size_obs['avhrr3_metop-c'] is defined %}
+    max pool size: {{io_max_pool_size_obs['avhrr3_metop-c']}}
+    {% else %}
+    max pool size: 6
+    {% endif %}
   simulated variables: [brightnessTemperature]
   channels: &avhrr3_metop-c_channels {{avhrr3_metopb_avail_channels}}
 

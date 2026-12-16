@@ -10,7 +10,11 @@ obs space:
       type: H5File
       obsfile: '{{cycle_dir}}/{{experiment_id}}.amsua_n19.{{window_begin}}.nc4'
   io pool:
-    max pool size: {{io_max_pool_size}}
+    {% if io_max_pool_size_obs['amsua_n19'] is defined %}
+    max pool size: {{io_max_pool_size_obs['amsua_n19']}}
+    {% else %}
+    max pool size: 6
+    {% endif %}
   simulated variables: [brightnessTemperature]
   channels: &amsua_n19_available_channels {{amsua_n19_avail_channels}}
 

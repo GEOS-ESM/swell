@@ -14,7 +14,11 @@ obs space:
       type: H5File
       obsfile: '{{cycle_dir}}/{{experiment_id}}.aircraft_temperature.{{window_begin}}.nc4'
   io pool:
-    max pool size: {{io_max_pool_size}}
+    {% if io_max_pool_size_obs['aircraft_temperature'] is defined %}
+    max pool size: {{io_max_pool_size_obs['aircraft_temperature']}}
+    {% else %}
+    max pool size: 6
+    {% endif %}
   simulated variables: [airTemperature]
 
 obs bias:

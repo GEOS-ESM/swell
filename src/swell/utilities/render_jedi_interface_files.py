@@ -69,6 +69,9 @@ class JediConfigRendering():
         self.__template_dict__['ensemble_imember'] = None
         self.__template_dict__['ensemble_ichunk'] = None
 
+        # Predefine per-obs io pool setting
+        self.__template_dict__['io_max_pool_size_obs'] = {}
+
         # List of all potential valid keys that can be used in templates
         self.valid_template_keys = [
             'analysis_variables',
@@ -106,7 +109,7 @@ class JediConfigRendering():
             'gsibec_npx_proc',
             'gsibec_npy_proc',
             'horizontal_resolution',
-            'io_max_pool_size',
+            'io_max_pool_size_obs',
             'local_background_time',
             'local_background_time_iso',
             'local_ensemble_inflation_mult',

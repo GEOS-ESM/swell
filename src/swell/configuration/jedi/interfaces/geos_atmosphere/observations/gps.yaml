@@ -14,7 +14,11 @@ obs space:
       type: H5File
       obsfile: '{{cycle_dir}}/{{experiment_id}}.gps.{{window_begin}}.nc4'
   io pool:
-    max pool size: {{io_max_pool_size}}
+    {% if io_max_pool_size_obs['gps'] is defined %}
+    max pool size: {{io_max_pool_size_obs['gps']}}
+    {% else %}
+    max pool size: 6
+    {% endif %}
   simulated variables: [bendingAngle]
 
 obs operator:

@@ -101,9 +101,6 @@ class EvaTimeseries(taskBase):
         self.jedi_rendering.add_key('window_begin', window_begin)
         self.jedi_rendering.add_key('window_length', window_length)
 
-        # Set placeholder, as not relevant to this task
-        self.jedi_rendering.add_key('io_max_pool_size', 1)
-
         # Get the model
         # -------------
         model = self.get_model()
