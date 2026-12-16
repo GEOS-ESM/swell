@@ -7,10 +7,7 @@
 
 # --------------------------------------------------------------------------------------------------
 
-import fnmatch
-import isodate
 import os
-import shutil
 from swell.tasks.base.task_base import taskBase
 from swell.tasks.base.task_setup import TaskSetup
 from swell.tasks.base.task_attributes import task_attributes
@@ -23,15 +20,6 @@ import glob
 
 task_name = 'CleanCycle'
 
-# Files kept in the forecast scratch directory until the next cycle's CleanCycle runs. The
-# checkpoints may be referenced by R2D2 symlinks (SaveRestartCf) and are fetched by the next
-# cycle's GetRestartCf.
-SCRATCH_FILES_TO_KEEP = ['*_checkpoint.*']
-
-# Model logs moved from scratch to the cycle directory before scratch is pruned/removed
-# (CFv2_gcm_* is written by RunForecast in the 3dvar_cf_cycle suite)
-SCRATCH_LOGS_TO_KEEP = ['CFv2_gcm_*']
-
 
 @task_attributes.register(task_name)
 class Setup(TaskSetup):
@@ -40,8 +28,7 @@ class Setup(TaskSetup):
         self.is_cycling = True
         self.model_dep = True
         self.questions = [
-            qd.clean_patterns(),
-            qd.window_length()
+            qd.clean_patterns()
         ]
 
 
@@ -131,68 +118,11 @@ class CleanCycle(taskBase):
 
                     os.remove(item_to_remove)
 
-        # Clean the previous cycle's scratch directory now that this cycle has retrieved
-        # any restart/checkpoint files it needed (which may have been symlinked from there)
-        # Note: window_length must be in the task questions above, otherwise the config getter
-        # silently returns the default (None) and this cleanup never runs.
-        window_length = self.config.window_length(None)
-
-        if window_length is None:
-            self.logger.info('window_length not set; skipping previous cycle scratch cleanup.')
-        elif self.cycle_time_dto() != self.start_cycle_point_dto():
-            prev_cycle_time = self.cycle_time_dto() - isodate.parse_duration(window_length)
-            prev_scratch_dir = os.path.join(
-                self.experiment_path(), 'run',
-                prev_cycle_time.strftime(datetime_formats['directory_format']),
-                self.__model__, 'scratch'
-            )
-            if os.path.isdir(prev_scratch_dir):
-                self.logger.info(f'Removing previous cycle scratch directory: {prev_scratch_dir}')
-                shutil.rmtree(prev_scratch_dir)
-
-        # Prune the current cycle's scratch directory (forecast run directory). By the time this
-        # task runs, the forecast is done and its outputs have been saved to R2D2. Only the
-        # checkpoint files must survive until the next cycle: SaveRestartCf may have stored them
-        # in R2D2 as symlinks pointing here, and the next cycle's GetRestartCf fetches them.
-        # They are removed by the next cycle's CleanCycle (previous-scratch cleanup above).
-        curr_scratch_dir = os.path.join(self.cycle_dir(), 'scratch')
-        if os.path.isdir(curr_scratch_dir):
-            is_last_cycle = self.cycle_time_dto() == self.final_cycle_point_dto()
-            self.prune_scratch(curr_scratch_dir, keep_checkpoints=not is_last_cycle)
-
         # Have date information for the cycle done file
         time_short = dt.today().strftime(datetime_formats['directory_format'])
 
         # Save cycle_done file to cycle_dir, add date and time information
         with open(os.path.join(self.cycle_dir(), f'cycle_done_{time_short}'), 'w') as file:
             file.write(f"cycle complete at {dt.today().strftime(datetime_formats['iso_format'])}")
-
-    # ----------------------------------------------------------------------------------------------
-
-    def prune_scratch(self, scratch_dir: str, keep_checkpoints: bool) -> None:
-
-        # Model logs are small and useful for debugging, move them up to the cycle directory
-        for pattern in SCRATCH_LOGS_TO_KEEP:
-            for log_file in glob.glob(os.path.join(scratch_dir, pattern)):
-                if os.path.isfile(log_file) and not os.path.islink(log_file):
-                    self.logger.info(f'Moving {log_file} to {self.cycle_dir()}')
-                    shutil.move(log_file, os.path.join(self.cycle_dir(),
-                                                       os.path.basename(log_file)))
-
-        if not keep_checkpoints:
-            self.logger.info(f'Removing the last cycle scratch directory: {scratch_dir}')
-            shutil.rmtree(scratch_dir)
-            return
-
-        self.logger.info(f'Pruning scratch directory, keeping only checkpoint files: {scratch_dir}')
-
-        for entry in os.scandir(scratch_dir):
-            if any(fnmatch.fnmatch(entry.name, p) for p in SCRATCH_FILES_TO_KEEP):
-                continue
-            # Remove symlinks without following them, real directories recursively
-            if entry.is_dir(follow_symlinks=False):
-                shutil.rmtree(entry.path)
-            else:
-                os.unlink(entry.path)
 
 # --------------------------------------------------------------------------------------------------
