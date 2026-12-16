@@ -55,7 +55,7 @@ template_str = '''
             # Task triggers for: {{model_component}}
             # ------------------
             # Ensure previous cycle completes before starting this one
-            CleanCycle-{{model_component}}[-{{models[model_component]["window_length"]}}] => GetBackground-{{model_component}}
+            CleanCycleCf-{{model_component}}[-{{models[model_component]["window_length"]}}] => GetBackground-{{model_component}}
 
             # Generate background error covariance
             GetBackground-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
@@ -91,20 +91,20 @@ template_str = '''
 
             {% if run_eva %}
             # EvaObservations
-            RunJediVariationalExecutable-{{model_component}} => EvaObservations-{{model_component}} => CleanCycle-{{model_component}}
+            RunJediVariationalExecutable-{{model_component}} => EvaObservations-{{model_component}} => CleanCycleCf-{{model_component}}
 
             # EvaJediLog
-            RunJediVariationalExecutable-{{model_component}} => EvaJediLog-{{model_component}} => CleanCycle-{{model_component}}
+            RunJediVariationalExecutable-{{model_component}} => EvaJediLog-{{model_component}} => CleanCycleCf-{{model_component}}
 
             # EvaIncrement
-            RunJediVariationalExecutable-{{model_component}} => EvaIncrement-{{model_component}} => CleanCycle-{{model_component}}
+            RunJediVariationalExecutable-{{model_component}} => EvaIncrement-{{model_component}} => CleanCycleCf-{{model_component}}
             {% endif %}
 
             # Save observations
             RunJediVariationalExecutable-{{model_component}} => SaveObsDiags-{{model_component}}
 
             # Clean up large files
-            SaveObsDiags-{{model_component}} & SaveForecastCf-{{model_component}} & SaveRestartCf-{{model_component}} => CleanCycle-{{model_component}}
+            SaveObsDiags-{{model_component}} & SaveForecastCf-{{model_component}} & SaveRestartCf-{{model_component}} => CleanCycleCf-{{model_component}}
 
         {% endif %}
         {% endfor %}
@@ -195,6 +195,5 @@ class Workflow_3dvar_cf_cycle(CylcWorkflow):
             self.tasks.append(ta.EvaObservations(model=model))
             self.tasks.append(ta.SaveObsDiags(model=model))
             self.tasks.append(ta.CleanCycleCf(model=model))
-            self.tasks.append(ta.CleanCycleSkipped(model=model))
 
 # --------------------------------------------------------------------------------------------------
