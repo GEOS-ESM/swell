@@ -21,7 +21,7 @@ Executes building JEDI from the source files in the experiment directory.
 Final clean-up task for intermediate files in the experiment.
 
 ### CleanCycleCf
-GEOS-CF cycling version of `CleanCycle`. Also prunes the forecast scratch directory, keeping only the checkpoint files needed by the next cycle, and removes the previous cycle's scratch directory.
+GEOS-CF cycling version of `CleanCycle` (it keeps the `CleanCycle-<model>` name in the cylc graph). Also prunes the forecast scratch directory, keeping only the checkpoint files needed by the next cycle, and removes the previous cycle's scratch directory.
 
 ### CloneGeosMksi
 Clones the `GEOS_mksi` repository at a certain tag, which defines active and available instrument channels per time period.

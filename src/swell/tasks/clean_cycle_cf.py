@@ -29,6 +29,9 @@ task_name = 'CleanCycleCf'
 class Setup(TaskSetup):
     def set_defaults(self):
         self.base_name = task_name
+        # Keep the generic cylc task name (CleanCycle-<model>) so the suite graph is shared with
+        # the other suites; only the swell task executed differs (swell task CleanCycleCf ...)
+        self.scheduling_name = 'CleanCycle-{model}'
         self.is_cycling = True
         self.model_dep = True
         self.questions = [
