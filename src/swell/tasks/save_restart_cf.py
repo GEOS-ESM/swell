@@ -87,6 +87,13 @@ class SaveRestartCf(taskBase):
             self.logger.info(f'Cycle number: {cycle_number}, rst_store_interval: '
                              f'{rst_store_interval}, store_as_symlink: {store_as_symlink}')
 
+        # Always store real files on the final cycle: CleanCycleCF removes the whole scratch
+        # directory on the last cycle, so symlinks would be left dangling and the experiment
+        # could not be extended.
+        if self.cycle_time_dto() == self.final_cycle_point_dto():
+            store_as_symlink = False
+            self.logger.info('Final cycle of the experiment: storing restarts as real files.')
+
         for file_type in rst_file_types:
             fname = f'{file_type}_checkpoint.{checkpoint_time_str}.nc4'
             source_file = os.path.join(scratch_dir, fname)
