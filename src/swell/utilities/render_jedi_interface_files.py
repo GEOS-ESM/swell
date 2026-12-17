@@ -223,7 +223,10 @@ class JediConfigRendering():
     def render_oops_file(self,
                          config_name: str,
                          window_type: str | None = None,
-                         jedi_forecast_model: str | None = None) -> dict:
+                         jedi_forecast_model: str | None = None,
+                         observations: list = [],
+                         check_for_obs: bool = True,
+                         ) -> dict:
 
         # Import the module
         module = import_module(f'swell.configuration.jedi.oops.{config_name}')
@@ -237,7 +240,9 @@ class JediConfigRendering():
                                   cycle_time=self.cycle_time,
                                   cycle_dir=self.cycle_dir,
                                   jedi_forecast_model=jedi_forecast_model,
-                                  observing_system_records_path=self.observing_system_records_path)
+                                  observing_system_records_path=self.observing_system_records_path,
+                                  obs_list=observations,
+                                  check_for_obs=check_for_obs)
 
         # Call the config's custom oops method
         oops_dict = config_obj.render_oops()

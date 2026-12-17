@@ -59,17 +59,25 @@ class OopsConfig(ABC):
     # --------------------------------------------------------------------------------------------------
 
     def special_observations(self) -> Mapping:
+        '''
+        Render the observers portion of the JEDI config yaml
 
+        Returns:
+        List of dictionaries corresponding to each observation used by the experiment.
+        '''
         observations = []
 
         for ob in self.obs_list:
 
+            # Dynamic setting for IO pool size based on current runtime paremters
             io_max_pool_size_obs = self.jedi_rendering.render_interface_model('io_pool_size')
             self.jedi_rendering.add_key('io_max_pool_size_obs', io_max_pool_size_obs)
 
+            # Renders observation dictionary
             obs_dict = self.jedi_rendering.render_interface_observations(ob)
             obs_dict['observation_name'] = ob
 
+            # Check for existence of obs
             if self.check_for_obs:
                 use_observation = check_obs(self.observing_system_records_path, ob,
                                             obs_dict, self.cycle_time)
