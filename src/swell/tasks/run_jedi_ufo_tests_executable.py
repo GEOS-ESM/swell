@@ -98,9 +98,15 @@ class RunJediUfoTestsExecutable(taskBase):
             self.jedi_rendering.add_key('experiment_id', 'experiment_id')
             self.jedi_rendering.add_key('cycle_dir', 'cycle_dir')
 
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+        check_for_obs = self.config.check_for_obs(True)
+
         # Open the JEDI config file and fill templates
         # --------------------------------------------
-        jedi_config_dict = self.jedi_rendering.render_oops_file(f'{jedi_application}', '3D')
+        jedi_config_dict = self.jedi_rendering.render_oops_file(f'{jedi_application}', '3D',
+                                                                observations=observations,
+                                                                check_for_obs=check_for_obs)
 
         # Make modifications needed for testing
         # -------------------------------------

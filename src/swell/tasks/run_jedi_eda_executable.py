@@ -59,6 +59,7 @@ class Setup(TaskSetup):
             qd.obs_pert_amplitude(),
             qd.obs_thinning_rej_fraction(),
             qd.perhost(),
+            qd.observations(),
             qd.comparison_log_type('variational'),
         ]
 
@@ -85,6 +86,7 @@ class RunJediEdaExecutable(taskBase):
         jedi_forecast_model = self.config.jedi_forecast_model(None)
         generate_yaml_and_exit = self.config.generate_yaml_and_exit(False)
         perhost = self.config.perhost(None)
+        observations = self.config.observations()
 
         # Set the observing system records path
         self.jedi_rendering.set_obs_records_path(self.config.observing_system_records_path(None))
@@ -151,6 +153,10 @@ class RunJediEdaExecutable(taskBase):
         self.jedi_rendering.add_key('crtm_coeff_dir', self.config.crtm_coeff_dir(None))
         self.jedi_rendering.add_key('window_begin', window_begin)
 
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+        check_for_obs = self.config.check_for_obs(True)
+
         # Atmosphere background error model
         # ---------------------------------
         if gsibec_configuration is not None:
@@ -179,7 +185,9 @@ class RunJediEdaExecutable(taskBase):
         # ----------------------------------------------------
         jedi_config_dict = self.jedi_rendering.render_oops_file(f'{jedi_application}{window_type}',
                                                                 window_type,
-                                                                jedi_forecast_model)
+                                                                jedi_forecast_model,
+                                                                observations=observations,
+                                                                check_for_obs=check_for_obs)
 
         # imember: specify yaml
         # ----------------------------------------------------

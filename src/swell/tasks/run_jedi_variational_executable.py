@@ -174,6 +174,9 @@ class RunJediVariationalExecutable(taskBase):
             self.jedi_rendering.add_key('gsibec_npx_proc', npx_proc)
             self.jedi_rendering.add_key('gsibec_npy_proc', 6*npy_proc)
 
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+
         # Model
         # -----
         if window_type == '4D':

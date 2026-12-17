@@ -52,6 +52,7 @@ class Setup(TaskSetup):
             qd.jedi_forecast_model(),
             qd.total_processors(),
             qd.comparison_log_type('hofx'),
+            qd.observations(),
             qd.mock_experiment()
         ]
 
@@ -80,6 +81,7 @@ class RunJediHofxEnsembleExecutable(RunJediHofxExecutable, taskBase):
         background_time_offset = self.config.background_time_offset()
         jedi_forecast_model = self.config.jedi_forecast_model(None)
         generate_yaml_and_exit = self.config.generate_yaml_and_exit(False)
+        observations = self.config.observations()
 
         # Compute data assimilation window parameters
         background_time = self.da_window_params.background_time(background_time_offset)
@@ -133,6 +135,10 @@ class RunJediHofxEnsembleExecutable(RunJediHofxExecutable, taskBase):
         self.jedi_rendering.add_key('npy_proc', self.config.npy_proc(None))
         self.jedi_rendering.add_key('total_processors', self.config.total_processors(None))
 
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+        check_for_obs = self.config.check_for_obs(True)
+
         # Observations
         self.jedi_rendering.add_key('background_time', background_time)
         self.jedi_rendering.add_key('crtm_coeff_dir', self.config.crtm_coeff_dir(None))
@@ -168,7 +174,9 @@ class RunJediHofxEnsembleExecutable(RunJediHofxExecutable, taskBase):
         # --------------------------------------------
         jedi_config_dict = self.jedi_rendering.render_oops_file(f'{jedi_application}{window_type}',
                                                                 window_type,
-                                                                jedi_forecast_model)
+                                                                jedi_forecast_model,
+                                                                observations=observations,
+                                                                check_for_obs=check_for_obs)
 
         yaml = YAML()
         yaml.default_flow_style = False
