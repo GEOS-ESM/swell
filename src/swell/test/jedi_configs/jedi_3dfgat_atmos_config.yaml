@@ -59,8 +59,8 @@ cost function:
       fraction_of_lake: frlake
       fraction_of_ice: frseaice
       skin_temperature_at_surface: ts
-      eastward_wind_at_surface: u10m
-      northward_wind_at_surface: v10m
+      eastward_wind_at_10m: u10m
+      northward_wind_at_10m: v10m
   variable change:
     variable change name: Analysis2Model
   forecast length: PT6H
@@ -129,8 +129,8 @@ cost function:
     - skin_temperature_at_surface
     - soilt
     - soilm
-    - eastward_wind_at_surface
-    - northward_wind_at_surface
+    - eastward_wind_at_10m
+    - northward_wind_at_10m
     field io names: *id001
   background error:
     covariance model: SABER
@@ -2952,7 +2952,7 @@ cost function:
             name: GeoVaLs/skin_temperature_at_surface_where_sea
           minvalue: 275
         - variable:
-            name: GeoVaLs/wind_speed_at_surface
+            name: GeoVaLs/wind_speed_at_10m
           maxvalue: 12
         - variable:
             name: MetaData/latitude

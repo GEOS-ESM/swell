@@ -61,8 +61,8 @@ initial condition:
   - skin_temperature_at_surface
   - soilt
   - soilm
-  - eastward_wind_at_surface
-  - northward_wind_at_surface
+  - eastward_wind_at_10m
+  - northward_wind_at_10m
   field io names: &id023
     eastward_wind: ua
     northward_wind: va
@@ -95,8 +95,8 @@ initial condition:
     fraction_of_lake: frlake
     fraction_of_ice: frseaice
     skin_temperature_at_surface: ts
-    eastward_wind_at_surface: u10m
-    northward_wind_at_surface: v10m
+    eastward_wind_at_10m: u10m
+    northward_wind_at_10m: v10m
 observations:
   get values:
     variable change:
@@ -2107,7 +2107,7 @@ observations:
           name: GeoVaLs/skin_temperature_at_surface_where_sea
         minvalue: 275
       - variable:
-          name: GeoVaLs/wind_speed_at_surface
+          name: GeoVaLs/wind_speed_at_10m
         maxvalue: 12
       - variable:
           name: MetaData/latitude
