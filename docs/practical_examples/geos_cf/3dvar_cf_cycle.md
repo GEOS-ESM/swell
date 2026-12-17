@@ -132,10 +132,14 @@ For each cycle and each `model_component` (only `geos_cf` in this suite), the fo
   `forecast_output_frequency`.
 - `SaveForecastCf`: save the forecast history output.
 - `SaveRestartCf`: save the checkpoint restart files (valid at the start of the next window) to R2D2.
-- `CleanCycle`: remove large intermediate files matching `clean_patterns`, once diagnostics, analysis,
-  forecast, and restarts have all completed.
+- `CleanCycleCf`: once diagnostics, analysis, forecast, and restarts have all completed, remove
+  large intermediate files matching `clean_patterns` and clean the forecast scratch directory. The
+  `CFv2_gcm_*` forecast log is moved to the cycle directory, and only the checkpoint files are kept
+  (they are needed by the next cycle). The previous cycle's scratch directory is removed entirely.
+  On the final cycle the whole scratch directory is removed, and `SaveRestartCf` stores the final
+  restarts in R2D2 as real files rather than symlinks.
 
-The next cycle's `GetBackground` only starts once the previous cycle's `CleanCycle` has completed,
+The next cycle's `GetBackground` only starts once the previous cycle's `CleanCycleCf` has completed,
 which is what makes this suite cycle.
 
 For the exact task dependency graph, look at the `3dvar_cf_cycle` suite's workflow definition in the
