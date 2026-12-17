@@ -83,7 +83,7 @@ class OopsConfig(ABC):
             else:
                 print(f'Not checking for obs {ob}')
                 use_observation = True
-            
+
             if use_observation:
                 observations.append(obs_dict)
 
