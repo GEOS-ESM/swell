@@ -68,10 +68,8 @@ template_str = '''
             GetBackground-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
 
             {% for observation in models[model_component]['observations'] %}
-            GetObservations-{{observation}}-{{model_component}} => RenderJediObservations-{{model_component}}
+            GetObservations-{{observation}}-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
             {% endfor %}
-
-            RenderJediObservations-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
             RunJediVariationalExecutable-{{model_component}} => CleanCycle-{{model_component}}?
 
             {% if run_eva %}
@@ -156,7 +154,6 @@ class Workflow_3dvar_cf(CylcWorkflow):
             self.tasks.append(ta.StageJediCycle(model=model))
             self.tasks.append(ta.GetBackground(model=model))
             self.tasks.append(ta.GetObservations(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.RunJediVariationalExecutable(model=model))
             self.tasks.append(ta.EvaIncrement(model=model))
             self.tasks.append(ta.EvaJediLog(model=model))

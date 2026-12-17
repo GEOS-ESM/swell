@@ -88,9 +88,7 @@ template_str = '''
             StageJediCycle-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
             GetBackgroundGeosExperiment-{{model_component}}? | GetBackground-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
             GetObsNotInR2d2-{{model_component}}: fail? => GetObservations-{{model_component}}?
-            GenerateObservingSystemRecords-{{model_component}} => RenderJediObservations-{{model_component}}
-
-            RenderJediObservations-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
+            GenerateObservingSystemRecords-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
 
             RunJediVariationalExecutable-{{model_component}} => CleanCycle-{{model_component}}?
 
@@ -174,7 +172,6 @@ class Workflow_3dfgat_atmos(CylcWorkflow):
             self.tasks.append(ta.GenerateObservingSystemRecords(model=model))
             self.tasks.append(ta.StageJediCycle(model=model))
             self.tasks.append(ta.RunJediVariationalExecutable(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.EvaObservations(model=model))
             self.tasks.append(ta.EvaJediLog(model=model))
             self.tasks.append(ta.EvaIncrement(model=model))
