@@ -156,7 +156,9 @@ class IngestObs(taskBase):
 
         # Summary
         self.logger.info("INGESTION SUMMARY")
-        if dry_run:
+        if not ingested and not failed:
+            self.logger.info(f"Nothing to ingest: {obs_name}")
+        elif dry_run:
             if failed:
                 self.logger.abort(f"Would fail: {obs_name}")
             self.logger.info(f"Would ingest: {obs_name}")
@@ -202,8 +204,12 @@ class IngestObs(taskBase):
                 raise ValueError(msg)
             target_file = os.path.join(self.cycle_dir(), dt.strftime(source))
             if not os.path.exists(target_file):
-                self.logger.warning(f"Local file not found: {target_file}")
-                return ingested, [(obs_name, "File not found")]
+                # ConvertObsToIoda writes no file when there are no observations in the
+                # window (and aborts itself on real converter errors), so a missing local
+                # file means there is nothing to ingest for this cycle, not a failure.
+                self.logger.warning(f"Local file not found: {target_file}. No observations "
+                                    f"for {obs_name} in this window, nothing to ingest.")
+                return ingested, failed
 
         else:
             # Remote/static path: 'cp_source' or 's3_source' with Skylab-style placeholders.
