@@ -34,6 +34,7 @@ class Setup(TaskSetup):
             qd.background_time_offset(),
             qd.observing_system_records_path(),
             qd.observations(),
+            qd.observations_yaml_overrides(),
             qd.window_length(),
             qd.mock_experiment()
         ]
@@ -54,6 +55,10 @@ class RenderJediObservations(taskBase):
         # Observing system records paths
         observing_system_records_path = self.config.observing_system_records_path(None)
         self.jedi_rendering.set_obs_records_path(observing_system_records_path)
+
+        # Per-observation overrides pointing to external observation YAML files
+        self.jedi_rendering.set_observations_yaml_overrides(
+            self.config.observations_yaml_overrides({}))
 
         # Marine models
         marine_models = self.config.marine_models(None)
