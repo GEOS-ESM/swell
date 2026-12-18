@@ -93,8 +93,7 @@ template_str = '''
             StageJediCycle-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
 
             GenerateBClimatology-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
-            GetObservations-{{model_component}} => RenderJediObservations-{{model_component}}
-            RenderJediObservations-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
+            GetObservations-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
 
             RunJediVariationalExecutable-{{model_component}} => PrepareAnalysis-{{model_component}} => CleanCycle-{{model_component}}?
 
@@ -186,7 +185,6 @@ class Workflow_3dvar_marine_cycle(CylcWorkflow):
             self.tasks.append(ta.GenerateBClimatology(model=model))
             self.tasks.append(ta.GetObservations(model=model))
             self.tasks.append(ta.PrepareAnalysis(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             if 'cice6' in self.experiment_dict['models'][model]['marine_models']:
                 self.tasks.append(ta.RunJediPostprocSoca2ciceExecutable(model=model))
             self.tasks.append(ta.RunCompressForecast(model=model))

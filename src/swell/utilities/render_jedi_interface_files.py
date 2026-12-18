@@ -69,6 +69,9 @@ class JediConfigRendering():
         self.__template_dict__['ensemble_imember'] = None
         self.__template_dict__['ensemble_ichunk'] = None
 
+        # Predefine per-obs io pool setting
+        self.__template_dict__['io_max_pool_size_obs'] = {}
+
         # List of all potential valid keys that can be used in templates
         self.valid_template_keys = [
             'analysis_variables',
@@ -106,6 +109,7 @@ class JediConfigRendering():
             'gsibec_npx_proc',
             'gsibec_npy_proc',
             'horizontal_resolution',
+            'io_max_pool_size_obs',
             'local_background_time',
             'local_background_time_iso',
             'local_ensemble_inflation_mult',
@@ -219,7 +223,10 @@ class JediConfigRendering():
     def render_oops_file(self,
                          config_name: str,
                          window_type: str | None = None,
-                         jedi_forecast_model: str | None = None) -> dict:
+                         jedi_forecast_model: str | None = None,
+                         observations: list = [],
+                         check_for_obs: bool = True,
+                         ) -> dict:
 
         # Import the module
         module = import_module(f'swell.configuration.jedi.oops.{config_name}')
@@ -233,7 +240,9 @@ class JediConfigRendering():
                                   cycle_time=self.cycle_time,
                                   cycle_dir=self.cycle_dir,
                                   jedi_forecast_model=jedi_forecast_model,
-                                  observing_system_records_path=self.observing_system_records_path)
+                                  observing_system_records_path=self.observing_system_records_path,
+                                  obs_list=observations,
+                                  check_for_obs=check_for_obs)
 
         # Call the config's custom oops method
         oops_dict = config_obj.render_oops()

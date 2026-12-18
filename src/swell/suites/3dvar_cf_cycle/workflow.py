@@ -69,10 +69,8 @@ template_str = '''
             GetBackground-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
 
             {% for observation in models[model_component]['observations'] %}
-            GetObservations-{{observation}}-{{model_component}} => RenderJediObservations-{{model_component}}
+            GetObservations-{{observation}}-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
             {% endfor %}
-
-            RenderJediObservations-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
 
             # Prepare forecast task, Update RC files, and create scratch directory
             RunJediVariationalExecutable-{{model_component}} => PrepForecastCf-{{model_component}}
@@ -183,7 +181,6 @@ class Workflow_3dvar_cf_cycle(CylcWorkflow):
             self.tasks.append(ta.StageJediCycle(model=model))
             self.tasks.append(ta.GetBackground(model=model))
             self.tasks.append(ta.GetObservations(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.RunJediVariationalExecutable(model=model))
             self.tasks.append(ta.GetRestartCf(model=model))
             self.tasks.append(ta.PrepForecastCf(model=model))

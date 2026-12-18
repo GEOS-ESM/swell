@@ -10,7 +10,11 @@ obs space:
       type: H5File
       obsfile: '{{cycle_dir}}/{{experiment_id}}.cris-fsr_npp.{{window_begin}}.nc4'
   io pool:
+    {% if io_max_pool_size_obs['cris-fsr_npp'] is defined %}
+    max pool size: {{io_max_pool_size_obs['cris-fsr_npp']}}
+    {% else %}
     max pool size: 6
+    {% endif %}
   simulated variables: [brightnessTemperature]
   channels: &cris-fsr_npp_channels {{crisfsr_npp_avail_channels}}
 

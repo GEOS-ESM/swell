@@ -56,7 +56,9 @@ class Setup(TaskSetup):
             qd.total_processors(),
             qd.perhost(),
             qd.comparison_log_type('variational'),
-            qd.mock_experiment()
+            qd.mock_experiment(),
+            qd.check_for_obs(),
+            qd.observations()
         ]
 
 # --------------------------------------------------------------------------------------------------
@@ -82,6 +84,7 @@ class RunJediVariationalExecutable(taskBase):
         jedi_forecast_model = self.config.jedi_forecast_model(None)
         generate_yaml_and_exit = self.config.generate_yaml_and_exit(False)
         perhost = self.config.perhost(None)
+        observations = self.config.observations()
 
         # Set the observing system records path
         self.jedi_rendering.set_obs_records_path(self.config.observing_system_records_path(None))
@@ -171,6 +174,9 @@ class RunJediVariationalExecutable(taskBase):
             self.jedi_rendering.add_key('gsibec_npx_proc', npx_proc)
             self.jedi_rendering.add_key('gsibec_npy_proc', 6*npy_proc)
 
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+
         # Model
         # -----
         if window_type == '4D':
@@ -183,12 +189,15 @@ class RunJediVariationalExecutable(taskBase):
         # Output log file
         # ---------------
         output_log_file = os.path.join(self.cycle_dir(), f'jedi_{jedi_application}_log.log')
+        check_for_obs = self.config.check_for_obs(True)
 
         # Open the JEDI config file and fill initial templates
         # ----------------------------------------------------
         jedi_config_dict = self.jedi_rendering.render_oops_file(f'{jedi_application}{window_type}',
                                                                 window_type,
-                                                                jedi_forecast_model)
+                                                                jedi_forecast_model,
+                                                                observations=observations,
+                                                                check_for_obs=check_for_obs)
 
         ruamel_yaml = YAML()
         ruamel_yaml.default_flow_style = False

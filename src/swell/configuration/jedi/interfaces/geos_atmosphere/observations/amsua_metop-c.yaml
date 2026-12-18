@@ -10,7 +10,11 @@ obs space:
       type: H5File
       obsfile: '{{cycle_dir}}/{{experiment_id}}.amsua_metop-c.{{window_begin}}.nc4'
   io pool:
+    {% if io_max_pool_size_obs['amsua_metop-c'] is defined %}
+    max pool size: {{io_max_pool_size_obs['amsua_metop-c']}}
+    {% else %}
     max pool size: 6
+    {% endif %}
   simulated variables: [brightnessTemperature]
   channels: &amsua_metop-c_available_channels {{amsua_metopc_avail_channels}}
 

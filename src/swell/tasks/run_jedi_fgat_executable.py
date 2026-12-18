@@ -56,7 +56,8 @@ class Setup(TaskSetup):
             qd.total_processors(),
             qd.marine_models(),
             qd.comparison_log_type('fgat'),
-            qd.mock_experiment()
+            qd.mock_experiment(),
+            qd.check_for_obs()
         ]
 
 # --------------------------------------------------------------------------------------------------
@@ -81,6 +82,7 @@ class RunJediFgatExecutable(taskBase):
         number_of_iterations = self.config.number_of_iterations()
         jedi_forecast_model = self.config.jedi_forecast_model(None)
         generate_yaml_and_exit = self.config.generate_yaml_and_exit(False)
+        observations = self.config.observations()
 
         # Atmosphere specific settings
         # ----------------------------
@@ -136,6 +138,10 @@ class RunJediFgatExecutable(taskBase):
         self.jedi_rendering.add_key('crtm_coeff_dir', self.config.crtm_coeff_dir(None))
         self.jedi_rendering.add_key('window_begin', window_begin)
 
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+        check_for_obs = self.config.check_for_obs(True)
+
         # Atmosphere background error model
         # ---------------------------------
         if npx_proc is not None and npy_proc is not None:
@@ -174,7 +180,9 @@ class RunJediFgatExecutable(taskBase):
         # Open the JEDI config file and fill templates
         # --------------------------------------------
         jedi_config_dict = self.jedi_rendering.render_oops_file(f'{jedi_application}', window_type,
-                                                                jedi_forecast_model)
+                                                                jedi_forecast_model,
+                                                                observations=observations,
+                                                                check_for_obs=check_for_obs)
 
         yaml = YAML()
         yaml.default_flow_style = False
