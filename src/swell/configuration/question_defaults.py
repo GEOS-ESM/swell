@@ -60,9 +60,9 @@ class bump_nicas_group_name(SuiteQuestion):
         "geos_cf",
     ])
     prompt: str = ("NetCDF group name (NICAS localization group, e.g. "
-                   "'fixedlevel_H_500_300_V_00_03') used as the field alias for every "
+                   "'fixedlevel_H_1600_850_V_00_03') used as the field alias for every "
                    "analysis variable in the bump_nicas saber central block. "
-                   "Leave empty to use 'fixedlevel_H_500_300_V_00_03'.")
+                   "Leave empty to use 'fixedlevel_H_1600_850_V_00_03'.")
     widget_type: WType = WType.STRING
 
 # --------------------------------------------------------------------------------------------------
@@ -447,7 +447,8 @@ class additional_forecast_collections(TaskQuestion):
         "geos_cf"
     ])
     prompt: str = ("Which optional lat-lon forecast diagnostic collections (chm, met) should "
-                   "be written and stored, in addition to the required bkg collection?")
+                   "be written and stored, in addition to the required bkg collection? "
+                   "These follow the same horizontal_resolution as the forecast.")
     widget_type: WType = WType.STRING_CHECK_LIST
 
 # --------------------------------------------------------------------------------------------------
@@ -1318,14 +1319,15 @@ class iau(TaskQuestion):
 
 
 @dataclass
-class inc_template(TaskQuestion):
+class inc_template_dir(TaskQuestion):
     default_value: str = "defer_to_platform"
-    question_name: str = "inc_template"
+    question_name: str = "inc_template_dir"
     ask_question: bool = True
     models: list[str] = mutable_field([
         "geos_cf"
     ])
-    prompt: str = "What is the path to the GEOS-CF increment template NetCDF file?"
+    prompt: str = ("What is the path to the directory with the GEOS-CF increment template "
+                   "NetCDF files (one per horizontal_resolution)?")
     widget_type: WType = WType.STRING
 
 # --------------------------------------------------------------------------------------------------

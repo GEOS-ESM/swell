@@ -116,6 +116,7 @@ class GetBackground(taskBase):
         self.jedi_rendering.add_key('local_background_time', local_background_time)
         self.jedi_rendering.add_key('marine_models', self.config.marine_models(None))
         self.jedi_rendering.add_key('analysis_time_iso', analysis_time_iso)
+        self.jedi_rendering.add_key('horizontal_resolution', horizontal_resolution)
 
         # Convert to datetime durations
         # -----------------------------
