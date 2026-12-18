@@ -72,26 +72,30 @@ template_str = '''
             {% endfor %}
 
             RenderJediObservations-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
+            RunJediVariationalExecutable-{{model_component}} => CleanCycle-{{model_component}}?
 
+            {% if run_eva %}
             # EvaObservations
-            RunJediVariationalExecutable-{{model_component}} => EvaObservations-{{model_component}}
+            RunJediVariationalExecutable-{{model_component}} => EvaObservations-{{model_component}} => CleanCycle-{{model_component}}?
 
             # EvaJediLog
-            RunJediVariationalExecutable-{{model_component}} => EvaJediLog-{{model_component}}
+            RunJediVariationalExecutable-{{model_component}} => EvaJediLog-{{model_component}} => CleanCycle-{{model_component}}?
 
             # EvaIncrement
-            RunJediVariationalExecutable-{{model_component}} => EvaIncrement-{{model_component}}
+            RunJediVariationalExecutable-{{model_component}} => EvaIncrement-{{model_component}} => CleanCycle-{{model_component}}?
+            {% endif %}
 
             {% if not skip_r2d2 %}
             # Save observations
             RunJediVariationalExecutable-{{model_component}} => SaveObsDiags-{{model_component}}?
             SaveObsDiags-{{model_component}}? => CleanCycle-{{model_component}}?
             SaveObsDiags-{{model_component}}:fail? => CleanCycle-SKIPPED-{{model_component}}?
-            {% endif %}
 
-            # Clean up large files
-            EvaObservations-{{model_component}} & EvaJediLog-{{model_component}} & EvaIncrement-{{model_component}} =>
-            CleanCycle-{{model_component}}?
+            # Save analysis and diagnostic increment to R2D2
+            RunJediVariationalExecutable-{{model_component}} => SaveAnalysisCf-{{model_component}}?
+            SaveAnalysisCf-{{model_component}}? => CleanCycle-{{model_component}}?
+            SaveAnalysisCf-{{model_component}}:fail? => CleanCycle-SKIPPED-{{model_component}}?
+            {% endif %}
 
         {% endif %}
         {% endfor %}
@@ -163,6 +167,7 @@ class Workflow_3dvar_cf(CylcWorkflow):
             self.tasks.append(ta.EvaJediLog(model=model))
             self.tasks.append(ta.EvaObservations(model=model))
             self.tasks.append(ta.SaveObsDiags(model=model))
+            self.tasks.append(ta.SaveAnalysisCf(model=model))
             self.tasks.append(ta.CleanCycle(model=model))
             self.tasks.append(ta.CleanCycleSkipped(model=model))
 

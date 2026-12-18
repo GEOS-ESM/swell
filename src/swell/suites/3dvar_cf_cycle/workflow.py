@@ -55,7 +55,7 @@ template_str = '''
             # Task triggers for: {{model_component}}
             # ------------------
             # Ensure previous cycle completes before starting this one
-            CleanCycle-{{model_component}}[-{{models[model_component]["window_length"]}}] => GetBackground-{{model_component}}
+            CleanCycleCf-{{model_component}}[-{{models[model_component]["window_length"]}}] => GetBackground-{{model_component}}
 
             # Generate background error covariance
             GetBackground-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
@@ -89,21 +89,25 @@ template_str = '''
             # Save restart files to R2D2
             RunForecast-{{model_component}} => SaveRestartCf-{{model_component}}
 
+            {% if run_eva %}
             # EvaObservations
-            RunJediVariationalExecutable-{{model_component}} => EvaObservations-{{model_component}}
+            RunJediVariationalExecutable-{{model_component}} => EvaObservations-{{model_component}} => CleanCycleCf-{{model_component}}
 
             # EvaJediLog
-            RunJediVariationalExecutable-{{model_component}} => EvaJediLog-{{model_component}}
+            RunJediVariationalExecutable-{{model_component}} => EvaJediLog-{{model_component}} => CleanCycleCf-{{model_component}}
 
             # EvaIncrement
-            RunJediVariationalExecutable-{{model_component}} => EvaIncrement-{{model_component}}
+            RunJediVariationalExecutable-{{model_component}} => EvaIncrement-{{model_component}} => CleanCycleCf-{{model_component}}
+            {% endif %}
 
             # Save observations
             RunJediVariationalExecutable-{{model_component}} => SaveObsDiags-{{model_component}}
 
+            # Save analysis and diagnostic increment to R2D2
+            RunJediVariationalExecutable-{{model_component}} => SaveAnalysisCf-{{model_component}}
+
             # Clean up large files
-            EvaObservations-{{model_component}} & EvaJediLog-{{model_component}} & EvaIncrement-{{model_component}} &
-            SaveObsDiags-{{model_component}} & SaveForecastCf-{{model_component}} & SaveRestartCf-{{model_component}} => CleanCycle-{{model_component}}
+            SaveObsDiags-{{model_component}} & SaveAnalysisCf-{{model_component}} & SaveForecastCf-{{model_component}} & SaveRestartCf-{{model_component}} => CleanCycleCf-{{model_component}}
 
         {% endif %}
         {% endfor %}
@@ -190,10 +194,10 @@ class Workflow_3dvar_cf_cycle(CylcWorkflow):
             self.tasks.append(ta.EvaIncrement(model=model))
             self.tasks.append(ta.SaveRestartCf(model=model))
             self.tasks.append(ta.SaveForecastCf(model=model))
+            self.tasks.append(ta.SaveAnalysisCf(model=model))
             self.tasks.append(ta.EvaJediLog(model=model))
             self.tasks.append(ta.EvaObservations(model=model))
             self.tasks.append(ta.SaveObsDiags(model=model))
-            self.tasks.append(ta.CleanCycle(model=model))
-            self.tasks.append(ta.CleanCycleSkipped(model=model))
+            self.tasks.append(ta.CleanCycleCf(model=model))
 
 # --------------------------------------------------------------------------------------------------

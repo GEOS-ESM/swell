@@ -96,13 +96,17 @@ template_str = '''
             GetObservations-{{model_component}} => RenderJediObservations-{{model_component}}
             RenderJediObservations-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
 
+            RunJediVariationalExecutable-{{model_component}} => PrepareAnalysis-{{model_component}} => CleanCycle-{{model_component}}?
+
             # Run analysis diagnostics
-            RunJediVariationalExecutable-{{model_component}} => EvaObservations-{{model_component}}
-            RunJediVariationalExecutable-{{model_component}} => EvaJediLog-{{model_component}}
-            RunJediVariationalExecutable-{{model_component}} => EvaIncrement-{{model_component}}
+            {% if run_eva %}
+            RunJediVariationalExecutable-{{model_component}} => EvaObservations-{{model_component}} => CleanCycle-{{model_component}}?
+            RunJediVariationalExecutable-{{model_component}} => EvaJediLog-{{model_component}} => CleanCycle-{{model_component}}?
+            RunJediVariationalExecutable-{{model_component}} => EvaIncrement-{{model_component}} => CleanCycle-{{model_component}}?
+            EvaIncrement-{{model_component}} => PrepareAnalysis-{{model_component}}
+            {% endif %}
 
             # Prepare analysis for next forecast
-            EvaIncrement-{{model_component}} => PrepareAnalysis-{{model_component}}
             {% if 'cice6' in models[model_component]["marine_models"] %}
             PrepareAnalysis-{{model_component}} => RunJediPostprocSoca2ciceExecutable-{{model_component}}
             # RunJediPostprocSoca2ciceExecutable-{{model_component}} => SaveRestart-{{model_component}}
@@ -120,12 +124,10 @@ template_str = '''
             # Compress forecast on compute node, then store in R2D2 on login node
             LinkCoupledGeosOutput-{{model_component}} => RunCompressForecast-{{model_component}} => SaveForecast-{{model_component}} => MoveDaRestart-{{model_component}}
             RunJediVariationalExecutable-{{model_component}} => SaveObsDiags-{{model_component}}? => CleanCycle-{{model_component}}?
+            RunJediVariationalExecutable-{{model_component}} => SaveAnalysis-{{model_component}}? => MoveDaRestart-{{model_component}}
             SaveObsDiags-{{model_component}}:fail? => CleanCycle-SKIPPED-{{model_component}}?
             {% endif %}
 
-            # Clean up large files
-            EvaObservations-{{model_component}} & EvaJediLog-{{model_component}} & EvaIncrement-{{model_component}} =>
-            CleanCycle-{{model_component}}?
         {% endfor %}
         """
         {% endfor %}
@@ -193,6 +195,7 @@ class Workflow_3dvar_marine_cycle(CylcWorkflow):
             self.tasks.append(ta.EvaJediLog(model=model))
             self.tasks.append(ta.EvaIncrement(model=model))
             self.tasks.append(ta.SaveObsDiags(model=model))
+            self.tasks.append(ta.SaveAnalysis(model=model))
             self.tasks.append(ta.SaveForecast(model=model))
             self.tasks.append(ta.CleanCycle(model=model))
             self.tasks.append(ta.CleanCycleSkipped(model=model))

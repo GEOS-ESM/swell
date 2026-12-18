@@ -20,6 +20,9 @@ Executes building JEDI from the source files in the experiment directory.
 ### CleanCycle
 Final clean-up task for intermediate files in the experiment.
 
+### CleanCycleCf
+GEOS-CF cycling version of `CleanCycle`. Also prunes the forecast scratch directory, keeping only the checkpoint files needed by the next cycle, and removes the previous cycle's scratch directory.
+
 ### CloneGeosMksi
 Clones the `GEOS_mksi` repository at a certain tag, which defines active and available instrument channels per time period.
 
@@ -179,6 +182,9 @@ Sets up and runs UFO (Unified Forward Operator) tests executable.
 
 ### RunJediVariationalExecutable
 Sets up and runs JEDI variational executable.
+
+### SaveAnalysisCf
+`geos_cf`-specific task to ingest the cube sphere analysis and the lat-lon diagnostic increment into R2D2 as `analysis` items (file types `an` and `inc.latlon`), valid at the analysis time.
 
 ### SaveBackground
 Ingests background files into R2D2.
