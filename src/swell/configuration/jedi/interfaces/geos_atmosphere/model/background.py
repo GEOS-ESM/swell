@@ -50,8 +50,8 @@ state_variables = [
     'skin_temperature_at_surface',
     'soilt',
     'soilm',
-    'eastward_wind_at_surface',
-    'northward_wind_at_surface',
+    'eastward_wind_at_10m',
+    'northward_wind_at_10m',
     # 'sea_surface_temperature',
     # 'mole_fraction_of_carbon_dioxide_in_air',
 ]
