@@ -50,3 +50,22 @@ hofx_cf_tier1 = QuestionList(
 suite_configs.register(suite_name, 'hofx_cf_tier1', hofx_cf_tier1)
 
 # --------------------------------------------------------------------------------------------------
+
+# HofX of WOUDC ozonesondes (evaluation only: `monitoring only: true` in
+# observations/ozonesonde.yaml). The sondes must first be ingested into R2D2
+# with the ingest_obs_cf suite for the same cycles; most windows have no
+# sonde, which GetObservations and the HofX handle as empty obs.
+hofx_cf_ozonesonde = QuestionList(
+    questions=[
+        hofx_cf,
+        qd.start_cycle_point("2025-03-01T12:00:00Z"),
+        qd.final_cycle_point("2025-03-01T12:00:00Z"),
+    ],
+    geos_cf=[
+        qd.observations(['ozonesonde']),
+    ]
+)
+
+suite_configs.register(suite_name, 'hofx_cf_ozonesonde', hofx_cf_ozonesonde)
+
+# --------------------------------------------------------------------------------------------------
