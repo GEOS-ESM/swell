@@ -55,7 +55,7 @@ observations:
       - nitrogendioxideColumn
       observed variables:
       - nitrogendioxideColumn
-    monitoring only: false
+    monitoring only: true
     obs filters:
     - filter: RejectList
       where:
