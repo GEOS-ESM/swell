@@ -610,7 +610,10 @@ ready for real ingestion.
 ## Troubleshooting
 
 **"File not found"** — For `cp` method: check that your `cp_source` path pattern is
-correct and that files exist for your date range. For `local` method: check that
+correct and that files exist for your date range; `IngestObs` fails in this case.
+For `local` method, a missing file is not an error: `ConvertObsToIoda` writes no file
+when there are no observations in the window, so `IngestObs` logs a warning and
+completes with nothing to ingest. If you expected data for that cycle, check that
 `ConvertObsToIoda` ran successfully and that the `source` path in the ingest YAML
 matches the `output_filename_template` in the converter YAML.
 
