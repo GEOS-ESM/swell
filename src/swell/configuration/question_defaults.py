@@ -720,6 +720,37 @@ class download_obs_config_overrides(TaskQuestion):
 
 
 @dataclass
+class download_retries(TaskQuestion):
+    default_value: int = 3
+    question_name: str = "download_retries"
+    ask_question: bool = False
+    models: list = mutable_field([
+        "all_models"
+    ])
+    prompt: str = ("Number of attempts to download each observation type before failing. "
+                   "Can be set per observation type in download_obs_config_overrides.")
+    widget_type: WType = WType.INTEGER
+
+# --------------------------------------------------------------------------------------------------
+
+
+@dataclass
+class download_retry_wait(TaskQuestion):
+    default_value: int = 60
+    question_name: str = "download_retry_wait"
+    ask_question: bool = False
+    models: list = mutable_field([
+        "all_models"
+    ])
+    prompt: str = ("Base wait in seconds between download attempts (multiplied by the "
+                   "attempt number). Can be set per observation type in "
+                   "download_obs_config_overrides.")
+    widget_type: WType = WType.INTEGER
+
+# --------------------------------------------------------------------------------------------------
+
+
+@dataclass
 class dry_run(TaskQuestion):
     default_value: bool = True
     question_name: str = "dry_run"

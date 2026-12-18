@@ -236,6 +236,33 @@ for every day touched by the search window; `*` wildcards are allowed. If
 `granule_start_regex`/`granule_start_format` are set in the download YAML, only granules
 starting inside the window are kept.
 
+#### Retrying failed downloads
+
+Remote servers occasionally time out or return errors. When some files of an observation fail to
+download, or a network request fails (directory listing, CMR query, Earthdata login),
+`DownloadObs` waits and downloads that observation again, whatever its `retrieval_method`. Files
+already downloaded are skipped, so only the missing ones are fetched again. The task fails only
+when every attempt has failed.
+
+Two options control this, for all observations at once in `suite_config.py`:
+
+```python
+qd.download_retries(3)       # attempts in total (default 3; 1 = no retry)
+qd.download_retry_wait(60)   # seconds, multiplied by the attempt number (default 60)
+```
+
+The same keys can be set for one observation in its download YAML or with
+`download_obs_config_overrides`, and then take precedence:
+
+```python
+qd.download_obs_config_overrides({
+    'omps_o3_nm_total': {'download_retries': 5, 'download_retry_wait': 120}
+})
+```
+
+`retrieval_method: local` makes a single attempt unless `download_retries` is set for that
+observation, since a missing local file is not fixed by waiting.
+
 
 ### Step 4: Create the converter YAML
 
@@ -470,6 +497,8 @@ copied configuration in your experiment directory after `swell create`.
 | `ingest_background_pipeline` | `flow.cylc` | `True` enables the `SaveBackground` task for background ingestion |
 | `converter_path` | `ConvertObsToIoda` | Directory containing ioda-converter scripts |
 | `window_length` | `DownloadObs` | DA window length as ISO-8601 duration (e.g. `"PT6H"`) |
+| `download_retries` | `DownloadObs` | Download attempts per observation before failing (default 3) |
+| `download_retry_wait` | `DownloadObs` | Base wait in seconds between attempts, x attempt number (default 60) |
 | `dry_run` | All tasks | `True` = log only, no files downloaded/stored |
 | `background_source_path` | `SaveBackground` | strftime path template for background files |
 | `background_experiment` | `SaveBackground` | R2D2 experiment name for backgrounds |
@@ -496,7 +525,8 @@ For each cycle:
    - Extends the DA window backwards by `max_orbit_duration` to avoid missing partial orbits
    - **`https`**: walks through each hour slot, lists the remote directory, and downloads matching files
    - **`cmr`**: queries the NASA CMR API for granule URLs covering the window, then downloads each file via authenticated HTTPS
-   - Files are placed in `<cycle_dir>/download/<obs_name>/`
+   - Files are placed in `<cycle_dir>/download/<obs_name>/`; failed downloads are retried
+     (`download_retries`, `download_retry_wait`)
 
 2. **`ConvertObsToIoda`** reads `obs_to_download`, then for each obs:
    - Reads `convert_observations/<obs_name>.yaml`

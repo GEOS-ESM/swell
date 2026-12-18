@@ -37,6 +37,7 @@ import glob
 import netrc
 import os
 import re
+import time
 import yaml
 import isodate
 import requests
@@ -46,6 +47,9 @@ from swell.tasks.base.task_setup import TaskSetup
 from swell.tasks.base.task_attributes import task_attributes
 import swell.configuration.question_defaults as qd
 from swell.utilities import s3 as swell_s3
+
+# (connect, read) timeouts in seconds for HTTPS directory listings and file downloads.
+HTTP_TIMEOUT = (30, 60)
 
 # --------------------------------------------------------------------------------------------------
 
@@ -62,7 +66,9 @@ class Setup(TaskSetup):
             qd.dry_run(),
             qd.obs_to_download(),
             qd.window_length(),
-            qd.download_obs_config_overrides()
+            qd.download_obs_config_overrides(),
+            qd.download_retries(),
+            qd.download_retry_wait()
         ]
 
 # --------------------------------------------------------------------------------------------------
@@ -95,6 +101,14 @@ class DownloadObs(taskBase):
 
     Raw obs files are placed in ``<cycle_dir>/download/<obs_name>/``.
 
+    If some files fail to download, or a network request fails (listing, CMR
+    query, Earthdata login), the download of this observation type is retried:
+    up to ``download_retries`` attempts in total, waiting ``download_retry_wait``
+    x attempt seconds in between. Files already downloaded are skipped, so only
+    the missing ones are fetched again. Both settings apply to all observation
+    types and can be set per observation type with the same keys in its
+    download YAML (or ``download_obs_config_overrides``), which take precedence.
+
     The task can run in dry-run mode (``dry_run: true``) where it only logs
     which files it would download without performing any network calls.
 
@@ -107,6 +121,8 @@ class DownloadObs(taskBase):
             - ``window_length``: ISO-8601 duration (e.g. ``"PT6H"``).
             - ``dry_run``: if ``True``, skip actual downloads.
             - ``download_obs_config_overrides``: per-obs overrides of the YAML keys.
+            - ``download_retries``: number of download attempts (default 3).
+            - ``download_retry_wait``: base wait in seconds between attempts (default 60).
 
     Example:
         In a Cylc suite::
@@ -152,13 +168,37 @@ class DownloadObs(taskBase):
                 f'  Applied download_obs_config_overrides for {obs_name}: '
                 f'{download_obs_config_overrides[obs_name]}')
 
-        downloaded, failed = self._download_obs(
-            obs_config, obs_name,
-            window_begin_dto, window_end_dto,
-            dry_run)
+        # Retry settings: per-obs YAML keys (or overrides) take precedence over the
+        # experiment-wide values. Linking local files gains nothing from retrying,
+        # so 'local' makes a single attempt unless download_retries is set for the obs.
+        retries = int(obs_config.get('download_retries', self.config.download_retries(3)))
+        if obs_config.get('retrieval_method') == 'local' and 'download_retries' not in obs_config:
+            retries = 1
+        retry_wait = float(obs_config.get('download_retry_wait',
+                                          self.config.download_retry_wait(60)))
+        if retries < 1:
+            self.logger.abort(f'download_retries must be at least 1 for {obs_name}, '
+                              f'got {retries}')
 
-        if failed:
-            self.logger.abort('Failed to download')
+        for attempt in range(1, retries + 1):
+            try:
+                downloaded, failed = self._download_obs(
+                    obs_config, obs_name,
+                    window_begin_dto, window_end_dto,
+                    dry_run)
+                error = f'{failed} file(s) or listing(s) failed' if failed else None
+            except requests.RequestException as exc:
+                error = str(exc)
+
+            if error is None:
+                break
+            if attempt == retries:
+                self.logger.abort(f'Failed to download {obs_name} after {retries} '
+                                  f'attempt(s): {error}')
+            wait = retry_wait * attempt
+            self.logger.warning(f'Download attempt {attempt}/{retries} for {obs_name} failed '
+                                f'({error}), retrying in {wait:g} s')
+            time.sleep(wait)
 
     # ------------------------------------------------------------------
     # Private helpers
@@ -218,6 +258,8 @@ class DownloadObs(taskBase):
         if obs_config.get('earthdata_auth', False):
             try:
                 session = self._create_earthdata_session()
+            except requests.RequestException:
+                raise  # transient: retried by execute()
             except Exception as exc:
                 self.logger.abort(f'Failed to create Earthdata session: {exc}')
         else:
@@ -493,13 +535,14 @@ class DownloadObs(taskBase):
             f'  Querying CMR: short_name={cmr_short_name} '
             f'version={cmr_version} temporal={temporal}')
 
+        # Network errors and invalid responses are raised as RequestException so that
+        # execute() retries them.
+        cmr_resp = requests.get(CMR_GRANULES_URL, params=params, timeout=30)
+        cmr_resp.raise_for_status()
         try:
-            cmr_resp = requests.get(CMR_GRANULES_URL, params=params, timeout=30)
-            cmr_resp.raise_for_status()
-        except requests.RequestException as exc:
-            self.logger.abort(f'CMR query failed: {exc}')
-
-        granules = cmr_resp.json().get('feed', {}).get('entry', [])
+            granules = cmr_resp.json().get('feed', {}).get('entry', [])
+        except ValueError as exc:
+            raise requests.RequestException(f'Invalid CMR response: {exc}')
         self.logger.info(f'  CMR returned {len(granules)} granule(s)')
 
         if not granules:
@@ -509,6 +552,8 @@ class DownloadObs(taskBase):
         # Authenticated session for ASDC HTTPS downloads.
         try:
             session = self._create_earthdata_session()
+        except requests.RequestException:
+            raise  # transient: retried by execute()
         except Exception as exc:
             self.logger.abort(f'Failed to create Earthdata session: {exc}')
 
@@ -786,7 +831,7 @@ class DownloadObs(taskBase):
 
     def _list_remote_dir(self, session: requests.Session, url: str) -> list[str]:
         """Return filenames found in an HTML directory listing at ``url``."""
-        response = session.get(url, timeout=(5, 30))
+        response = session.get(url, timeout=HTTP_TIMEOUT)
         response.raise_for_status()
         return re.findall(r'href="([^"/][^"]*)"', response.text)
 
@@ -795,24 +840,31 @@ class DownloadObs(taskBase):
     ) -> None:
         """Stream a remote file to ``dest_path`` in 1 MB chunks.
 
-        Verifies the number of bytes written against the Content-Length
-        in the response header.  If they do not match (truncated download),
-        the partial file is deleted and a requests.RequestException is raised
-        so the caller can record the failure and the file will be
-        re-attempted on the next run.
+        The file is written to ``<dest_path>.part`` and only renamed to
+        ``dest_path`` once complete, so an interrupted download never leaves
+        a truncated file that a later run would skip as already downloaded.
+        The number of bytes written is verified against the Content-Length
+        in the response header. On failure, including a truncated download,
+        a requests.RequestException is raised so the caller can record the
+        failure (the file is then retried by ``execute``).
         """
-        with session.get(url, stream=True, timeout=(5, 30)) as response:
-            response.raise_for_status()
-            expected = int(response.headers.get('Content-Length', 0))
-            written = 0
-            with open(dest_path, 'wb') as fh:
-                for chunk in response.iter_content(chunk_size=1024 * 1024):
-                    fh.write(chunk)
-                    written += len(chunk)
+        part_path = dest_path + '.part'
+        try:
+            with session.get(url, stream=True, timeout=HTTP_TIMEOUT) as response:
+                response.raise_for_status()
+                expected = int(response.headers.get('Content-Length', 0))
+                written = 0
+                with open(part_path, 'wb') as fh:
+                    for chunk in response.iter_content(chunk_size=1024 * 1024):
+                        fh.write(chunk)
+                        written += len(chunk)
 
-        if expected and written != expected:
-            os.remove(dest_path)
-            raise requests.RequestException(
-                f'Incomplete download: got {written} of {expected} bytes for '
-                f'{os.path.basename(dest_path)}'
-            )
+            if expected and written != expected:
+                raise requests.RequestException(
+                    f'Incomplete download: got {written} of {expected} bytes for '
+                    f'{os.path.basename(dest_path)}'
+                )
+            os.replace(part_path, dest_path)
+        finally:
+            if os.path.exists(part_path):
+                os.remove(part_path)
