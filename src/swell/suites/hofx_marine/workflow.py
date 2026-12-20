@@ -73,8 +73,7 @@ template_str = '''
             StageJediCycle-{{model_component}} => RunJediHofxExecutable-{{model_component}}
             GetBackground-{{model_component}} => RunJediHofxExecutable-{{model_component}}
 
-            GetObservations-{{model_component}} => RenderJediObservations-{{model_component}}
-            RenderJediObservations-{{model_component}} => RunJediHofxExecutable-{{model_component}}
+            GetObservations-{{model_component}} => RunJediHofxExecutable-{{model_component}}
 
             RunJediHofxExecutable-{{model_component}} => CleanCycle-{{model_component}}?
 
@@ -145,7 +144,6 @@ class Workflow_hofx_marine(CylcWorkflow):
             self.tasks.append(ta.StageJediCycle(model=model))
             self.tasks.append(ta.GetBackground(model=model))
             self.tasks.append(ta.GetObservations(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.RunJediHofxExecutable(model=model))
             self.tasks.append(ta.EvaObservations(model=model))
             self.tasks.append(ta.SaveObsDiags(model=model))

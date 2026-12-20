@@ -91,8 +91,7 @@ template_str = '''
             LinkCoupledGeosOutput-{{model_component}} => GenerateBClimatology-{{model_component}}
 
             # Data assimilation preperation
-            GetObservations-{{model_component}} => RenderJediObservations-{{model_component}}
-            RenderJediObservations-{{model_component}} => RunJediFgatExecutable-{{model_component}}
+            GetObservations-{{model_component}} => RunJediFgatExecutable-{{model_component}}
 
             LinkCoupledGeosOutput-{{model_component}} => RunJediFgatExecutable-{{model_component}}
             StageJediCycle-{{model_component}} => RunJediFgatExecutable-{{model_component}}
@@ -191,7 +190,6 @@ class Workflow_3dfgat_marine_cycle(CylcWorkflow):
             self.tasks.append(ta.EvaJediLog(model=model))
             self.tasks.append(ta.EvaIncrement(model=model))
             self.tasks.append(ta.PrepareAnalysis(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             if 'cice6' in self.experiment_dict['models'][model]['marine_models']:
                 self.tasks.append(ta.RunJediPostprocSoca2ciceExecutable(model=model))
             self.tasks.append(ta.RunCompressForecast(model=model))

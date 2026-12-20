@@ -75,8 +75,7 @@ template_str = '''
             GetBackground-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
 
             GenerateBClimatology-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
-            GetObservations-{{model_component}} => RenderJediObservations-{{model_component}}
-            RenderJediObservations-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
+            GetObservations-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
 
             {% if run_eva %}
             # EvaObservations
@@ -154,7 +153,6 @@ class Workflow_3dvar_marine(CylcWorkflow):
             self.tasks.append(ta.GenerateBClimatology(model=model))
             self.tasks.append(ta.StageJediCycle(model=model))
             self.tasks.append(ta.GetBackground(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.RunJediVariationalExecutable(model=model))
             self.tasks.append(ta.EvaObservations(model=model))
             self.tasks.append(ta.EvaJediLog(model=model))

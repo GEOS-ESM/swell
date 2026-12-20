@@ -74,10 +74,8 @@ template_str = '''
             GetBackground-{{model_component}} => RunJediHofxExecutable-{{model_component}}
 
             {% for observation in models[model_component]['observations'] %}
-            GetObservations-{{observation}}-{{model_component}} => RenderJediObservations-{{model_component}}
+            GetObservations-{{observation}}-{{model_component}} => RunJediHofxExecutable-{{model_component}}
             {% endfor %}
-
-            RenderJediObservations-{{model_component}} => RunJediHofxExecutable-{{model_component}}
 
             RunJediHofxExecutable-{{model_component}} => CleanCycle-{{model_component}}?
 
@@ -155,7 +153,6 @@ class Workflow_hofx_cf(CylcWorkflow):
             self.tasks.append(ta.StageJediCycle(model=model))
             self.tasks.append(ta.GetBackground(model=model))
             self.tasks.append(ta.GetObservations(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.RunJediHofxExecutable(model=model))
             self.tasks.append(ta.EvaObservations(model=model))
             self.tasks.append(ta.SaveObsDiags(model=model))

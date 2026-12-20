@@ -74,6 +74,7 @@ class RunJediEnsembleMeanVariance(taskBase):
         generate_yaml_and_exit = self.config.generate_yaml_and_exit(False)
         npx_proc = self.config.npx_proc(None)
         npy_proc = self.config.npy_proc(None)
+        observations = self.config.observations()
 
         # Compute data assimilation window parameters
         window_type = self.config.window_type()
@@ -114,6 +115,10 @@ class RunJediEnsembleMeanVariance(taskBase):
         self.logger.info(f'self.config.ensmeanvariance_spec = {self.config.ensmeanvariance_spec()}')
         meanvar_spec_dict = self.config.ensmeanvariance_spec()
 
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+        check_for_obs = self.config.check_for_obs(True)
+
         # Add placeholder names if mock experiment
         # ----------------------------------------
         if self.config.mock_experiment(False):
@@ -147,7 +152,9 @@ class RunJediEnsembleMeanVariance(taskBase):
                 # --------------------------------------------
                 jedi_config_dict = self.jedi_rendering.render_oops_file(f'{jedi_application}',
                                                                         window_type,
-                                                                        jedi_forecast_model)
+                                                                        jedi_forecast_model,
+                                                                        observations=observations,
+                                                                        check_for_obs=check_for_obs)
 
                 yaml = YAML()
                 yaml.default_flow_style = False

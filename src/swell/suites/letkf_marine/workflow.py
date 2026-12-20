@@ -66,9 +66,9 @@ template_str = '''
             BuildJediByLinking[^]? | BuildJedi[^] => StageJediCycle-{{model_component}}
 
             # Get background and ensemble geos experiment files
-            GetObservations-{{model_component}} => RenderJediObservations-{{model_component}}
+            GetObservations-{{model_component}} => RunJediObsfiltersExecutable-{{model_component}}
 
-            StageJedi-{{model_component}}[^] & StageJediCycle-{{model_component}} & RenderJediObservations-{{model_component}} & GetEnsemble-{{model_component}} => RunJediObsfiltersExecutable-{{model_component}}
+            StageJedi-{{model_component}}[^] & StageJediCycle-{{model_component}} & GetEnsemble-{{model_component}} => RunJediObsfiltersExecutable-{{model_component}}
 
             {% if models[model_component]['skip_ensemble_hofx'] %}
                RunJediObsfiltersExecutable-{{model_component}} => RunJediLocalEnsembleDaExecutable-{{model_component}}
@@ -151,7 +151,6 @@ class Workflow_letkf_marine(CylcWorkflow):
             self.tasks.append(ta.GetBackground(model=model))
             self.tasks.append(ta.GetEnsemble(model=model))
             self.tasks.append(ta.GetObservations(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.RunJediObsfiltersExecutable(model=model))
             self.tasks.append(ta.RunJediEnsembleMeanVariance(model=model))
             self.tasks.append(ta.RunJediHofxEnsembleExecutable(model=model))

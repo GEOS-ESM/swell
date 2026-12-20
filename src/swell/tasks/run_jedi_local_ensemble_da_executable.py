@@ -100,6 +100,7 @@ class Setup(TaskSetup):
             qd.perhost(),
             qd.change_vbc_to_sbc(),
             qd.comparison_log_type('localensembleda'),
+            qd.observations(),
             qd.mock_experiment()
         ]
 
@@ -130,6 +131,7 @@ class RunJediLocalEnsembleDaExecutable(taskBase):
         change_vbc_to_sbc = self.config.change_vbc_to_sbc(False)
         perhost = self.config.perhost(None)
         skip_hofx_output = self.config.skip_hofx_output()
+        observations = self.config.observations()
 
         # Set the observing system records path
         self.jedi_rendering.set_obs_records_path(self.config.observing_system_records_path(None))
@@ -182,6 +184,10 @@ class RunJediLocalEnsembleDaExecutable(taskBase):
                                     self.config.horizontal_localization_lengthscale())
         self.jedi_rendering.add_key('horizontal_localization_max_nobs',
                                     self.config.horizontal_localization_max_nobs())
+
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+        check_for_obs = self.config.check_for_obs(True)
 
         # ------------------------------
         if self.get_model() == 'geos_atmosphere':
@@ -254,7 +260,9 @@ class RunJediLocalEnsembleDaExecutable(taskBase):
         # ----------------------------------------------------
         jedi_config_dict = self.jedi_rendering.render_oops_file('LocalEnsembleDA',
                                                                 window_type,
-                                                                jedi_forecast_model)
+                                                                jedi_forecast_model,
+                                                                observations=observations,
+                                                                check_for_obs=check_for_obs)
 
         # Assemble localizations
         # ----------------------

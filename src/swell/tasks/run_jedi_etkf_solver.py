@@ -72,6 +72,7 @@ class Setup(TaskSetup):
             qd.vertical_localization_method(),
             qd.perhost(),
             qd.change_vbc_to_sbc(),
+            qd.observations(),
             qd.comparison_log_type('localensembleda'),
         ]
 
@@ -94,6 +95,7 @@ class RunJediEtkfSolver(taskBase):
         window_length = self.config.window_length()
         background_time_offset = self.config.background_time_offset()
         change_vbc_to_sbc = self.config.change_vbc_to_sbc(False)
+        observations = self.config.observations()
 
         jedi_forecast_model = self.config.jedi_forecast_model(None)
         generate_yaml_and_exit = self.config.generate_yaml_and_exit(False)
@@ -180,6 +182,10 @@ class RunJediEtkfSolver(taskBase):
         self.jedi_rendering.add_key('local_ensemble_do_posterior_observer',
                                     self.config.local_ensemble_do_posterior_observer())
 
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+        check_for_obs = self.config.check_for_obs(True)
+
         # Prevent both 'local_ensemble_save_posterior_mean' and
         # 'local_ensemble_save_posterior_ensemble' from being true
         # --------------------------------------------------------
@@ -200,7 +206,9 @@ class RunJediEtkfSolver(taskBase):
         # ----------------------------------------------------
         jedi_config_dict = self.jedi_rendering.render_oops_file('LocalEnsembleDA',
                                                                 window_type,
-                                                                jedi_forecast_model)
+                                                                jedi_forecast_model,
+                                                                observations=observations,
+                                                                check_for_obs=check_for_obs)
 
         # Assemble localizations
         # ----------------------

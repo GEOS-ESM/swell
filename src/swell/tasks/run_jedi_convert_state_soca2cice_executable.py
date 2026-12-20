@@ -59,6 +59,7 @@ class RunJediConvertStateSoca2ciceExecutable(taskBase):
         generate_yaml_and_exit = self.config.generate_yaml_and_exit(False)
         window_type = self.config.window_type()
         window_length = self.config.window_length()
+        observations = self.config.observations()
 
         # Compute data assimilation window parameters, some methods return dto,
         # which may not be needed here
@@ -81,6 +82,10 @@ class RunJediConvertStateSoca2ciceExecutable(taskBase):
         self.jedi_rendering.add_key('local_background_time_iso', local_background_time_iso)
         self.jedi_rendering.add_key('analysis_time', analysis_time)
         self.jedi_rendering.add_key('analysis_time_iso', analysis_time_iso)
+
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+        check_for_obs = self.config.check_for_obs(True)
 
         # Add placeholder names if mock experiment
         # ----------------------------------------
@@ -107,7 +112,9 @@ class RunJediConvertStateSoca2ciceExecutable(taskBase):
         # --------------------------------------------
         jedi_config_dict = self.jedi_rendering.render_oops_file(f'{jedi_application}',
                                                                 window_type,
-                                                                jedi_forecast_model)
+                                                                jedi_forecast_model,
+                                                                observations=observations,
+                                                                check_for_obs=check_for_obs)
 
         yaml = YAML()
         yaml.default_flow_style = False

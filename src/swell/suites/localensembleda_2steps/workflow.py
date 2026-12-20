@@ -85,8 +85,7 @@ template_str = '''
             GetEnsembleGeosExperiment-{{model_component}} => SP1-{{model_component}}
             GetObsNotInR2d2-{{model_component}}? | GetObservations-{{model_component}} => SP1-{{model_component}}
             SP1-{{model_component}} => GenerateObservingSystemRecords-{{model_component}}
-            GenerateObservingSystemRecords-{{model_component}} => RenderJediObservations-{{model_component}}
-            RenderJediObservations-{{model_component}} => RunJediObsfiltersExecutable-{{model_component}}
+            GenerateObservingSystemRecords-{{model_component}} => RunJediObsfiltersExecutable-{{model_component}}
 
             {% if models[model_component]['skip_ensemble_hofx'] %}
                RunJediObsfiltersExecutable-{{model_component}} => RunJediEtkfObserver-{{model_component}}
@@ -197,7 +196,6 @@ class Workflow_localensembleda_2steps(CylcWorkflow):
             self.tasks.append(ta.GenerateObservingSystemRecords(model=model))
             self.tasks.append(ta.GetEnsembleGeosExperiment(model=model))
             self.tasks.append(ta.sync_point(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.RunJediObsfiltersExecutable(model=model))
             self.tasks.append(ta.RunJediLocalEnsembleDaExecutable(model=model))
             self.tasks.append(ta.RunJediEnsembleMeanVariance(model=model))

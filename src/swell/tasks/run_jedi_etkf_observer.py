@@ -106,6 +106,7 @@ class RunJediEtkfObserver(taskBase):
         change_vbc_to_sbc = self.config.change_vbc_to_sbc(False)
         npx = self.config.npx_per_observer()
         npy = self.config.npy_per_observer()
+        observations = self.config.observations()
 
         # Set the observing system records path
         self.jedi_rendering.set_obs_records_path(self.config.observing_system_records_path(None))
@@ -189,6 +190,10 @@ class RunJediEtkfObserver(taskBase):
         self.jedi_rendering.add_key('local_ensemble_do_posterior_observer',
                                     self.config.local_ensemble_do_posterior_observer())
 
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+        check_for_obs = self.config.check_for_obs(True)
+
         # Prevent both 'local_ensemble_save_posterior_mean' and
         # 'local_ensemble_save_posterior_ensemble' from being true
         # --------------------------------------------------------
@@ -201,7 +206,9 @@ class RunJediEtkfObserver(taskBase):
         # ----------------------------------------------------
         jedi_config_dict = self.jedi_rendering.render_oops_file('LocalEnsembleDA',
                                                                 window_type,
-                                                                jedi_forecast_model)
+                                                                jedi_forecast_model,
+                                                                observations=observations,
+                                                                check_for_obs=check_for_obs)
 
         # Assemble localizations
         # ----------------------

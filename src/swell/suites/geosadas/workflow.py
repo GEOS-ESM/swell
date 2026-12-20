@@ -62,13 +62,12 @@ template_str = '''
             GetGeosAdasBackground-{{model_component}}
 
             # Run Jedi variational executable
-            GenerateObservingSystemRecords-{{model_component}} => RenderJediObservations-{{model_component}}
+            GenerateObservingSystemRecords-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
             BuildJediByLinking[^]?  => RunJediVariationalExecutable-{{model_component}}
             StageJedi-{{model_component}}[^] => RunJediVariationalExecutable-{{model_component}}
             GsiBcToIoda-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
             GsiNcdiagToIoda-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
-            GetGeosAdasBackground-{{model_component}} => RenderJediObservations-{{model_component}}
-            RenderJediObservations-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
+            GetGeosAdasBackground-{{model_component}} => RunJediVariationalExecutable-{{model_component}}
 
             # Clean cycle
             RunJediVariationalExecutable-{{model_component}} => CleanCycle-{{model_component}}
@@ -126,7 +125,6 @@ class Workflow_geosadas(CylcWorkflow):
             self.tasks.append(ta.GsiNcdiagToIoda(model=model))
             self.tasks.append(ta.GetGeosAdasBackground(model=model))
             self.tasks.append(ta.RunJediVariationalExecutable(model=model))
-            self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.CleanCycle(model=model))
 
 # --------------------------------------------------------------------------------------------------

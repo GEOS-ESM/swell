@@ -52,6 +52,7 @@ class Setup(TaskSetup):
             qd.save_geovals(),
             qd.total_processors(),
             qd.comparison_log_type('ensemblehofx'),
+            qd.check_for_obs(),
             qd.mock_experiment()
         ]
 
@@ -81,6 +82,7 @@ class RunJediHofxExecutable(taskBase):
         generate_yaml_and_exit = self.config.generate_yaml_and_exit(False)
         save_geovals = self.config.save_geovals(False)
         marine_models = self.config.marine_models(None)
+        observations = self.config.observations()
 
         # Set the observing system records path
         self.jedi_rendering.set_obs_records_path(self.config.observing_system_records_path(None))
@@ -124,6 +126,10 @@ class RunJediHofxExecutable(taskBase):
         self.jedi_rendering.add_key('background_time', background_time)
         self.jedi_rendering.add_key('crtm_coeff_dir', self.config.crtm_coeff_dir(None))
         self.jedi_rendering.add_key('window_begin', window_begin)
+
+        # Needed for localization templating
+        self.jedi_rendering.add_key('suite_to_run', self.config.suite_to_run())
+        check_for_obs = self.config.check_for_obs(True)
 
         # Add placeholder names if mock experiment
         # ----------------------------------------
@@ -170,7 +176,9 @@ class RunJediHofxExecutable(taskBase):
             jedi_config_dict = \
                 self.jedi_rendering.render_oops_file(f'{jedi_application}{window_type}',
                                                      window_type,
-                                                     jedi_forecast_model)
+                                                     jedi_forecast_model,
+                                                     observations=observations,
+                                                     check_for_obs=check_for_obs)
 
             # If window type is 4D add time interpolation to each observer
             # ------------------------------------------------------------

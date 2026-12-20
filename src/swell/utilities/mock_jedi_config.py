@@ -56,9 +56,6 @@ def mock_jedi_config(suite: str,
     experiment_yaml = os.path.join(tempdir, experiment_id,
                                    f'{experiment_id}-suite', 'experiment.yaml')
 
-    task_wrapper('RenderJediObservations', experiment_yaml, datetime,
-                 model, additional_parameter=None, ensemblePacket=None)
-
     if executable_type == 'localensembleda':
         executable_name = 'LocalEnsembleDa'
     else:

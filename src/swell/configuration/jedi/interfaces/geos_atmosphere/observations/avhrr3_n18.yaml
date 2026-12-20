@@ -10,7 +10,11 @@ obs space:
       type: H5File
       obsfile: '{{cycle_dir}}/{{experiment_id}}.avhrr3_n18.{{window_begin}}.nc4'
   io pool:
+    {% if io_max_pool_size_obs['avhrr3_n18'] is defined %}
+    max pool size: {{io_max_pool_size_obs['avhrr_n18']}}
+    {% else %}
     max pool size: 6
+    {% endif %}
   simulated variables: [brightnessTemperature]
   channels: &avhrr3_n18_channels {{avhrr3_n18_avail_channels}}
 

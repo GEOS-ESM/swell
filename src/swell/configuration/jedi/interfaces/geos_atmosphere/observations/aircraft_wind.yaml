@@ -14,7 +14,11 @@ obs space:
       type: H5File
       obsfile: '{{cycle_dir}}/{{experiment_id}}.aircraft_wind.{{window_begin}}.nc4'
   io pool:
+    {% if io_max_pool_size_obs['aircraft_wind'] is defined %}
+    max pool size: {{io_max_pool_size_obs['aircraft_wind']}}
+    {% else %}
     max pool size: 6
+    {% endif %}
   simulated variables: [windEastward, windNorthward]
 
 obs operator:
