@@ -997,6 +997,19 @@ class generate_yaml_and_exit(TaskQuestion):
 
 
 @dataclass
+class quit_solver_before_run(TaskQuestion):
+    default_value: bool = False
+    question_name: str = "quit_solver_before_run"
+    models: list[str] = mutable_field([
+        "all_models"
+    ])
+    prompt: str = "Quit KF solver before run?"
+    widget_type: WType = WType.BOOLEAN
+
+# --------------------------------------------------------------------------------------------------
+
+
+@dataclass
 class geos_build_method(TaskQuestion):
     default_value: str = "create"
     question_name: str = "geos_build_method"

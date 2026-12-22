@@ -68,6 +68,7 @@ class Setup(TaskSetup):
             qd.ensemble_hofx_packets(),
             qd.ensemble_hofx_strategy(),
             qd.ensemble_num_members(),
+            qd.quit_solver_before_run(),
             qd.ensmean_only(),
             qd.ensmeanvariance_only(),
             qd.ensmeanvariance_spec(),
@@ -130,6 +131,7 @@ class RunJediLocalEnsembleDaExecutable(taskBase):
         change_vbc_to_sbc = self.config.change_vbc_to_sbc(False)
         perhost = self.config.perhost(None)
         skip_hofx_output = self.config.skip_hofx_output()
+        quit_solver_before_run = self.config.quit_solver_before_run()
 
         # Set the observing system records path
         self.jedi_rendering.set_obs_records_path(self.config.observing_system_records_path(None))
@@ -314,6 +316,8 @@ class RunJediLocalEnsembleDaExecutable(taskBase):
         yaml.default_flow_style = False
         with open(jedi_config_file, 'w') as jedi_config_file_open:
             yaml.dump(jedi_config_dict, jedi_config_file_open)
+        if quit_solver_before_run:
+            self.logger.abort("quit local_ensemble_da before run")
 
         # Get the JEDI interface metadata
         # -------------------------------
