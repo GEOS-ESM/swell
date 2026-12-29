@@ -316,8 +316,6 @@ class RunJediLocalEnsembleDaExecutable(taskBase):
         yaml.default_flow_style = False
         with open(jedi_config_file, 'w') as jedi_config_file_open:
             yaml.dump(jedi_config_dict, jedi_config_file_open)
-        if quit_solver_before_run:
-            self.logger.abort("quit local_ensemble_da before run")
 
         # Get the JEDI interface metadata
         # -------------------------------
@@ -348,6 +346,9 @@ class RunJediLocalEnsembleDaExecutable(taskBase):
                                jedi_ensmeanvariance_executable_path,
                                jedi_config_file, output_log_file, perhost=perhost)
             else:
+                if quit_solver_before_run:
+                    self.logger.info("quit local_ensemble_da before run")
+                    return
                 run_executable(self.logger, self.cycle_dir(), np, jedi_executable_path,
                                jedi_config_file, output_log_file, perhost=perhost)
         else:

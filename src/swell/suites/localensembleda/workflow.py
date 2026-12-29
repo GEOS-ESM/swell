@@ -111,19 +111,24 @@ template_str = '''
                {% endif %}
             {% endif %}
 
-            {% if run_eva %}
-            # EvaIncrement
-            RunJediLocalEnsembleDaExecutable-{{model_component}} => EvaIncrement-{{model_component}} => CleanCycle-{{model_component}}
+            {% if models[model_component]['quit_solver_before_run'] %}
+              RunJediLocalEnsembleDaExecutable-{{model_component}} => stop_here
+            {% else %}
 
-            # EvaObservations
-            # RunJediLocalEnsembleDaExecutable-{{model_component}} => EvaObservations-{{model_component}} => CleanCycle-{{model_component}}
+              {% if run_eva %}
+              # EvaIncrement
+              RunJediLocalEnsembleDaExecutable-{{model_component}} => EvaIncrement-{{model_component}} => CleanCycle-{{model_component}}
 
+              # EvaObservations
+              # RunJediLocalEnsembleDaExecutable-{{model_component}} => EvaObservations-{{model_component}} => CleanCycle-{{model_component}}
+
+              {% endif %}
+
+              RunJediLocalEnsembleDaExecutable-{{model_component}} => CleanCycle-{{model_component}}
+
+              # Save observations
+              # RunJediLocalEnsembleDaExecutable-{{model_component}} => SaveObsDiags-{{model_component}} => CleanCycle-{{model_component}}
             {% endif %}
-
-            RunJediLocalEnsembleDaExecutable-{{model_component}} => CleanCycle-{{model_component}}
-
-            # Save observations
-            # RunJediLocalEnsembleDaExecutable-{{model_component}} => SaveObsDiags-{{model_component}} => CleanCycle-{{model_component}}
 
         {% endif %}
         {% endfor %}
@@ -196,6 +201,7 @@ class Workflow_localensembleda(CylcWorkflow):
             self.tasks.append(ta.GenerateObservingSystemRecords(model=model))
             self.tasks.append(ta.GetEnsembleGeosExperiment(model=model))
             self.tasks.append(ta.sync_point(model=model))
+            self.tasks.append(ta.stop_here(model=model))
             self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.RunJediObsfiltersExecutable(model=model))
             self.tasks.append(ta.RunJediLocalEnsembleDaExecutable(model=model))

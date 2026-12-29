@@ -267,9 +267,6 @@ class RunJediEtkfSolver(taskBase):
         with open(jedi_config_file, 'w') as f:
             yaml.dump(jedi_config_dict, f)
 
-        if quit_solver_before_run:
-            self.logger.abort("quit solver before run")
-
         model_component_meta = self.jedi_rendering.render_interface_meta()
         jedi_executable = model_component_meta['executables'][f'{jedi_application}']
         jedi_executable_path = os.path.join(self.experiment_path(), 'jedi_bundle', 'build', 'bin',
@@ -277,6 +274,9 @@ class RunJediEtkfSolver(taskBase):
         np = eval(str(model_component_meta['total_processors']))
         perhost = self.config.perhost(None)
         if not generate_yaml_and_exit:
+            if quit_solver_before_run:
+                self.logger.info("quit solver before run")
+                return
             run_executable(self.logger, self.cycle_dir(), np, jedi_executable_path,
                            jedi_config_file, output_log_file, perhost=perhost)
         else:
