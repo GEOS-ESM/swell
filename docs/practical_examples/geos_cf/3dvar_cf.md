@@ -147,6 +147,8 @@ For each cycle and each `model_component` (only `geos_cf` in this suite), the fo
 - `EvaJediLog`: generate JEDI log (cost function/iteration) diagnostic plots. Only run if `run_eva` is enabled.
 - `EvaIncrement`: generate analysis increment diagnostic plots. Only run if `run_eva` is enabled.
 - `SaveObsDiags` (unless `skip_r2d2` is `true`): store the observation diagnostics in R2D2.
+- `SaveAnalysisCf` (unless `skip_r2d2` is `true`): store the cube sphere analysis (`an`) and the
+  lat-lon diagnostic increment (`inc.latlon`) in R2D2 as `analysis` items.
 - `CleanCycle`: remove large intermediate files matching `clean_patterns`.
 
 For the exact task dependency graph, look at the `3dvar_cf` suite's workflow definition in the Swell

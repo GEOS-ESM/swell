@@ -125,14 +125,15 @@ For each cycle and each `model_component` (only `geos_cf` in this suite), the fo
 - `EvaJediLog`: generate JEDI log (cost function/iteration) diagnostic plots. Only run if `run_eva` is enabled.
 - `EvaIncrement`: generate analysis increment diagnostic plots. Only run if `run_eva` is enabled.
 - `SaveObsDiags` (unless `skip_r2d2` is `true`): store the observation diagnostics in R2D2.
+- `SaveAnalysisCf`: store the cube sphere analysis (`an`) and the lat-lon diagnostic increment (`inc.latlon`) in R2D2 as `analysis` items. The lat-lon grid follows the geometry resolution, so the files grow quickly with resolution (about 112 MB at C90).
 - `PrepForecastCf`: update RC files and create the forecast scratch directory from the analysis.
 - `GetRestartCf`: fetch the restart files (of the types in `rst_file_types`) from R2D2.
 - `RunForecast`: run the GEOS-CF forecast for `forecast_length`, writing output every
   `forecast_output_frequency`.
 - `SaveForecastCf`: save the forecast history output.
 - `SaveRestartCf`: save the checkpoint restart files (valid at the start of the next window) to R2D2.
-- `CleanCycleCf`: once diagnostics, forecast, and restarts have all completed, remove large
-  intermediate files matching `clean_patterns` and clean the forecast scratch directory. The
+- `CleanCycleCf`: once diagnostics, analysis, forecast, and restarts have all completed, remove
+  large intermediate files matching `clean_patterns` and clean the forecast scratch directory. The
   `CFv2_gcm_*` forecast log is moved to the cycle directory, and only the checkpoint files are kept
   (they are needed by the next cycle). The previous cycle's scratch directory is removed entirely.
   On the final cycle the whole scratch directory is removed, and `SaveRestartCf` stores the final

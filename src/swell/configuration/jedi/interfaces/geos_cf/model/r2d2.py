@@ -64,6 +64,8 @@ def r2d2(template_dict: Mapping, additional_collections: list = None) -> Mapping
 
     cycle_dir = template_dict['cycle_dir']
 
+    an_prefix = f'{cycle_dir}/{template_dict["experiment_id"]}'
+
     r2d2 = {
         'fetch': {
             'an': [
@@ -78,6 +80,18 @@ def r2d2(template_dict: Mapping, additional_collections: list = None) -> Mapping
             ]
         },
         'store': {
+            # Filenames are strftime patterns resolved with the analysis (cycle) time.
+            # 'an' is the cube sphere analysis written by JEDI ('output' in the oops config) and
+            # 'inc.latlon' is the lat-lon diagnostic increment of the first inner iteration written
+            # by the online diagnostics (see varincrement1.py). Its grid follows the geometry.
+            'an': [
+                {'file_type': 'an',
+                 'r2d2_model': 'geos_cf',
+                 'filename': f'{an_prefix}.analysis.%Y%m%d_%H%M%Sz.nc4'},
+                {'file_type': 'inc.latlon',
+                 'r2d2_model': 'geos_cf',
+                 'filename': f'{an_prefix}.increment-iter1.%Y%m%d_%H%M%Sz.nc4'},
+            ],
             'fc': [
                 {'file_type': file_type,
                  'filename': f'{cycle_dir}/{file_type}.%Y%m%dT%H%M%SZ.nc4',
