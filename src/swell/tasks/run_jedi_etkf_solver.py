@@ -60,6 +60,7 @@ class Setup(TaskSetup):
             qd.local_ensemble_do_posterior_observer(),
             qd.local_ensemble_solver(),
             qd.local_ensemble_use_linear_observer(),
+            qd.quit_solver_before_run(False),
             qd.skip_ensemble_hofx(),
             qd.total_processors(),
             qd.vertical_localization_apply_log_transform(),
@@ -97,6 +98,7 @@ class RunJediEtkfSolver(taskBase):
 
         jedi_forecast_model = self.config.jedi_forecast_model(None)
         generate_yaml_and_exit = self.config.generate_yaml_and_exit(False)
+        quit_solver_before_run = self.config.quit_solver_before_run()
 
         # Set the observing system records path
         self.jedi_rendering.set_obs_records_path(self.config.observing_system_records_path(None))
@@ -272,6 +274,9 @@ class RunJediEtkfSolver(taskBase):
         np = eval(str(model_component_meta['total_processors']))
         perhost = self.config.perhost(None)
         if not generate_yaml_and_exit:
+            if quit_solver_before_run:
+                self.logger.info("quit solver before run")
+                return
             run_executable(self.logger, self.cycle_dir(), np, jedi_executable_path,
                            jedi_config_file, output_log_file, perhost=perhost)
         else:

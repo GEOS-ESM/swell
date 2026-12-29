@@ -56,6 +56,12 @@ class sync_point(TaskSetup):
         self.script = "true"
 
 
+class stop_here(TaskSetup):
+    # placeholder task to stop the flow
+    def set_defaults(self):
+        self.script = "cylc stop $CYLC_WORKFLOW_ID"
+
+
 # --------------------------------------------------------------------------------------------------
 
 
@@ -63,6 +69,7 @@ class TaskAttributes():
     def __init__(self) -> None:
         setattr(self, 'root', root)
         setattr(self, 'sync_point', sync_point)
+        setattr(self, 'stop_here', stop_here)
 
     def register(self, name):
         '''Provides wrapper to register class using <name>.

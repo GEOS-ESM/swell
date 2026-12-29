@@ -111,18 +111,25 @@ template_str = '''
                {% endif %}
             {% endif %}
 
-            {% if run_eva %}
-            # EvaIncrement
-            RunJediEtkfSolver-{{model_component}} => EvaIncrement-{{model_component}} => CleanCycle-{{model_component}}
+            {% if models[model_component]['quit_solver_before_run'] %}
+              RunJediEtkfSolver-{{model_component}} => stop_here
+            {% else %}
 
-            # EvaObservations
-            RunJediEtkfSolver-{{model_component}} => EvaObservations-{{model_component}} => CleanCycle-{{model_component}}
+              {% if run_eva %}
+              # EvaIncrement
+              RunJediEtkfSolver-{{model_component}} => EvaIncrement-{{model_component}} => CleanCycle-{{model_component}}
+
+              # EvaObservations
+              RunJediEtkfSolver-{{model_component}} => EvaObservations-{{model_component}} => CleanCycle-{{model_component}}
+              {% endif %}
+
+              RunJediEtkfSolver-{{model_component}} => CleanCycle-{{model_component}}
+
+              # Save observations
+              # RunJediEtkfSolver-{{model_component}} => SaveObsDiags-{{model_component}} => CleanCycle-{{model_component}}
             {% endif %}
 
-            RunJediEtkfSolver-{{model_component}} => CleanCycle-{{model_component}}
 
-            # Save observations
-            # RunJediEtkfSolver-{{model_component}} => SaveObsDiags-{{model_component}} => CleanCycle-{{model_component}}
 
         {% endif %}
         {% endfor %}
@@ -155,7 +162,6 @@ class Workflow_localensembleda_2steps(CylcWorkflow):
                                                templated_string=template_str,
                                                dictionary_of_templates=self.experiment_dict,
                                                allow_unresolved=True)
-
         for task in self.tasks:
             workflow_str += task.runtime_string(self.experiment_dict,
                                                 self.slurm_external)
@@ -197,6 +203,7 @@ class Workflow_localensembleda_2steps(CylcWorkflow):
             self.tasks.append(ta.GenerateObservingSystemRecords(model=model))
             self.tasks.append(ta.GetEnsembleGeosExperiment(model=model))
             self.tasks.append(ta.sync_point(model=model))
+            self.tasks.append(ta.stop_here(model=model))
             self.tasks.append(ta.RenderJediObservations(model=model))
             self.tasks.append(ta.RunJediObsfiltersExecutable(model=model))
             self.tasks.append(ta.RunJediLocalEnsembleDaExecutable(model=model))
